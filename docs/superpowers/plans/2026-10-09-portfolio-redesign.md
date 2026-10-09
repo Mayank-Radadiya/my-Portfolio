@@ -351,10 +351,10 @@ git commit -m "feat: implement blogs hub and individual article readers"
 **Interfaces:**
 - Produces: Production-ready portfolio verified across all requirements.
 
-- [ ] **Step 1: Run production build and typecheck**
+- [x] **Step 1: Run production build and typecheck**
 Run `bun run build` and ensure exit code is 0.
 
-- [ ] **Step 2: Verify interactive features**
+- [x] **Step 2: Verify interactive features**
 - Oneko cat pet follows cursor.
 - Cursor orange glow tracks pointer in dark mode.
 - Navbar search dialog (`⌘K`) filters and navigates to sections and blogs.
@@ -363,7 +363,7 @@ Run `bun run build` and ensure exit code is 0.
 - Contact form submits and shows feedback toast.
 - Blog articles render completely with code snippets and diagrams.
 
-- [ ] **Step 3: Final git commit and summary**
+- [x] **Step 3: Final git commit and summary**
 ```bash
 git status
 git commit -m "feat: complete portfolio recreation with full interaction fidelity"
