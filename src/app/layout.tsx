@@ -1,4 +1,7 @@
+import { BackgroundPattern } from "@/components/background-pattern";
+import { CursorEffect } from "@/components/cursor-effect";
 import Navbar from "@/components/navbar";
+import { Oneko } from "@/components/oneko";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DATA } from "@/data/resume";
@@ -62,17 +65,33 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         className={cn(
-          "min-h-screen bg-background font-sans antialiased max-w-6xl mx-auto py-12 sm:py-24 px-6",
+          "min-h-screen bg-background text-foreground font-sans antialiased selection:bg-black/10 selection:text-black dark:selection:bg-white/20 dark:selection:text-white",
           fontSans.variable,
           fontHeading.variable,
           fontMono.variable,
         )}
       >
-        <ThemeProvider attribute="class" defaultTheme="dark">
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <TooltipProvider delayDuration={0}>
             <Toaster />
+            <BackgroundPattern />
+            <CursorEffect />
             {children}
             <Navbar />
+            {/* Bottom Gradient Blur Vignette */}
+            <div
+              className="fixed bottom-0 left-0 right-0 z-40 h-[100px] pointer-events-none bottom-blur-vignette"
+              style={{
+                backdropFilter: "blur(1px)",
+                WebkitBackdropFilter: "blur(16px)",
+                maskImage:
+                  "linear-gradient(to top, black 0%, black 20%, transparent 100%)",
+                WebkitMaskImage:
+                  "linear-gradient(to top, black 0%, black 20%, transparent 100%)",
+              }}
+              aria-hidden="true"
+            />
+            <Oneko />
           </TooltipProvider>
         </ThemeProvider>
       </body>

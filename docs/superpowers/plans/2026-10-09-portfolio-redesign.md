@@ -30,16 +30,16 @@
 - Consumes: `newDesign/public/oneko/oneko.js`, `newDesign/public/oneko/oneko.gif`
 - Produces: Working build environment and accessible `/oneko/` assets
 
-- [ ] **Step 1: Check and align dependencies in package.json**
+- [x] **Step 1: Check and align dependencies in package.json**
 Align `next`, `react`, `react-dom`, and install `react-github-calendar` without conflicts.
 
-- [ ] **Step 2: Copy oneko assets to public directory**
+- [x] **Step 2: Copy oneko assets to public directory**
 Copy `newDesign/public/oneko/oneko.js` and `newDesign/public/oneko/oneko.gif` to `public/oneko/`.
 
-- [ ] **Step 3: Run package install and verify build works**
+- [x] **Step 3: Run package install and verify build works**
 Run `bun install` and test `bun run build` to confirm the baseline compiles cleanly.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 ```bash
 git add package.json bun.lockb public/oneko
 git commit -m "chore: align dependencies and add oneko pet assets"
@@ -56,7 +56,7 @@ git commit -m "chore: align dependencies and add oneko pet assets"
 **Interfaces:**
 - Produces: `PORTFOLIO_DATA` (Mayank's profile, bento data, projects, tech stack, experience, education, stats), `BLOG_POSTS` (blog articles metadata and markdown/JSX content)
 
-- [ ] **Step 1: Create src/data/portfolio.ts**
+- [x] **Step 1: Create src/data/portfolio.ts**
 Define strongly typed objects for:
 - Identity: Mayank R., Full-Stack Developer, Bengaluru, India.
 - Roles and summary.
@@ -66,15 +66,15 @@ Define strongly typed objects for:
 - Experience: Full-Stack Developer (Freelance & Production Projects, 2024–Present).
 - Education: Jain University (B.Tech CSE), Kaushal Vidyabhavan, Gurukul Surat.
 
-- [ ] **Step 2: Create src/data/blogs.ts**
+- [x] **Step 2: Create src/data/blogs.ts**
 Define articles for:
 - "How DNS Resolution Works" (slug: `how-dns-resolution-works`, tags: `networking`, `systems`, `dns`)
 - "What is cURL and How to Use It" (slug: `what-is-curl`, tags: `api`, `terminal`, `development`)
 
-- [ ] **Step 3: Verify TypeScript compilation**
+- [x] **Step 3: Verify TypeScript compilation**
 Run `bunx tsc --noEmit` to ensure type definitions are valid.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 ```bash
 git add src/data/portfolio.ts src/data/blogs.ts
 git commit -m "feat: create centralized portfolio and blog data models"
@@ -94,22 +94,22 @@ git commit -m "feat: create centralized portfolio and blog data models"
 - Consumes: `next-themes`
 - Produces: Ambient dot grid, radial orange cursor glow, bottom blur vignette, oneko script loader
 
-- [ ] **Step 1: Update src/app/globals.css**
+- [x] **Step 1: Update src/app/globals.css**
 Configure theme classes for pure black canvas in dark mode (`bg-black`), light mode canvas (`bg-neutral-100`), smooth transitions, dot grid styling, and custom scrollbars.
 
-- [ ] **Step 2: Create src/components/background-pattern.tsx**
+- [x] **Step 2: Create src/components/background-pattern.tsx**
 Render fixed 24px subtle dot pattern (`radial-gradient(#333 1px, transparent 1px)` dark / `#ccc` light) at 3% opacity.
 
-- [ ] **Step 3: Create src/components/cursor-effect.tsx**
+- [x] **Step 3: Create src/components/cursor-effect.tsx**
 Client component rendering `w-96 h-96` radial orange glow (`blur-3xl`, `rgba(251,146,60,0.15)`) tracking mouse client coordinates in dark mode.
 
-- [ ] **Step 4: Update src/app/layout.tsx**
+- [x] **Step 4: Update src/app/layout.tsx**
 Wrap with `ThemeProvider`, embed `BackgroundPattern`, `CursorEffect`, bottom blur vignette overlay, and oneko script loader.
 
-- [ ] **Step 5: Verify build**
+- [x] **Step 5: Verify build**
 Run `bun run build` to verify layout and ambient components compile.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 ```bash
 git add src/app/globals.css src/components/background-pattern.tsx src/components/cursor-effect.tsx src/app/layout.tsx
 git commit -m "feat: implement ambient theme styling, cursor effect and background pattern"
