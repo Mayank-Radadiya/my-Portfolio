@@ -11,6 +11,11 @@ export interface BlogSection {
     items?: readonly string[];
     text?: string;
   };
+  cards?: readonly {
+    title: string;
+    description?: string;
+    items?: readonly string[];
+  }[];
   table?: {
     headers: readonly string[];
     rows: readonly (readonly string[])[];
@@ -201,15 +206,71 @@ It helps developers troubleshoot DNS misconfigurations, inspect time-to-live (TT
         ],
       },
       {
+        title: "Authoritative Name Servers",
+        paragraphs: [
+          "The dig command querying NS records for a domain connects directly to authoritative name servers configured in the registrar zone.",
+          "The authoritative nameserver is the ultimate authority and the last stop in the DNS lookup query. It returns the exact IP address (A / AAAA record) for the requested hostname back to the DNS Recursor.",
+        ],
+        codeBlock: {
+          language: "bash",
+          code: `; <<>> DiG 9.10.6 <<>> google.com NS
+;; ANSWER SECTION:
+google.com.    86400  IN  NS  ns1.google.com.
+google.com.    86400  IN  NS  ns2.google.com.
+google.com.    86400  IN  NS  ns3.google.com.
+google.com.    86400  IN  NS  ns4.google.com.`,
+          filename: "Authoritative Answer",
+        },
+      },
+      {
         title: "Final DNS Resolution Cycle",
         paragraphs: [
-          "The complete loop ensures that every domain resolves in milliseconds while offloading repetitive traffic through multi-tier caching at the browser, operating system, router, and recursive resolver.",
+          "The complete DNS lookup loop ensures every domain query resolves in mere milliseconds while offloading redundant traffic through multi-tier caching at the browser, operating system, router, and recursive resolver.",
         ],
         diagram: {
           src: "https://miro.medium.com/1%2A-kCFoSB3-pMwajK6LTJY6Q.jpeg",
           alt: "The Complete DNS Resolution Journey",
           caption: "End-to-End DNS Resolution Journey",
         },
+        steps: [
+          {
+            step: "01",
+            title: "Client → DNS Recursor",
+            details: [
+              "User enters a domain name in the browser.",
+              "The browser sends the DNS query to the recursor (ISP or 1.1.1.1 / 8.8.8.8).",
+              "The recursor first checks its local cache.",
+              "If cached, the IP is returned immediately.",
+              "If not cached, the recursor initiates the recursive resolution sequence.",
+            ],
+          },
+          {
+            step: "02",
+            title: "DNS Recursor → Root Name Server",
+            details: [
+              "The recursor sends a query to one of the 13 logical root name servers.",
+              "Root servers do not hold IP addresses for specific websites.",
+              "They respond with a referral pointing to the appropriate TLD name server (e.g. .com).",
+            ],
+          },
+          {
+            step: "03",
+            title: "DNS Recursor → TLD Name Server",
+            details: [
+              "The recursor queries the TLD name server for the target extension.",
+              "The TLD server responds with the registered authoritative name servers for the domain.",
+            ],
+          },
+          {
+            step: "04",
+            title: "DNS Recursor → Authoritative Name Server",
+            details: [
+              "The recursor queries the authoritative name server hosting the DNS zone file.",
+              "The authoritative server looks up the record and returns the final IP address.",
+              "The recursor caches the record according to its TTL and returns the IP address to the client.",
+            ],
+          },
+        ],
       },
     ],
   },
@@ -306,6 +367,11 @@ $ curl -X POST \\
             ],
           ],
         },
+        diagram: {
+          src: "https://accountgram-production.sfo2.cdn.digitaloceanspaces.com/nubelaco_ghost/2022/12/TLC_Using_cURL_In_5_Actual_Scenarios_Using_cURL.png",
+          alt: "Using cURL In 5 Actual Scenarios",
+          caption: "Using cURL In 5 Actual Scenarios",
+        },
       },
       {
         title: "Making your first request using cURL",
@@ -346,6 +412,52 @@ $ curl -X POST \\
             "-X POST: Sets the HTTP request method to POST",
             "-H 'Content-Type: application/json': Informs the server the payload is JSON",
             "-d '{...}': Encodes the body payload string",
+          ],
+        },
+      },
+      {
+        title: "Understanding Request and Response",
+        paragraphs: [
+          "Every network communication through cURL operates on the HTTP request-response lifecycle between the client and server.",
+        ],
+        cards: [
+          {
+            title: "Request",
+            description:
+              "Sent by the client to the server to ask for data or trigger an action.",
+            items: [
+              "Sent by client via terminal or code",
+              "Contains HTTP method (GET, POST, etc.) and target URL",
+              "May include request headers (auth, content-type)",
+              "May include payload body data (JSON, form-encoded)",
+            ],
+          },
+          {
+            title: "Response",
+            description:
+              "Returned by the server back to the client after processing the request.",
+            items: [
+              "Sent by server with HTTP status code (200 OK, 404, 500)",
+              "Contains response headers (content-type, caching, cookies)",
+              "Returns payload data body or structured error response",
+              "Streams directly to standard output or file in cURL",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Using cURL to Talk to APIs",
+        paragraphs: [
+          "cURL is the de facto standard tool for communicating with REST, GraphQL, and webhook APIs. By specifying methods, custom headers, and payload data directly in shell commands, developers can inspect raw responses without relying on browser dev tools or bulky GUI suites.",
+          "This transparent feedback loop makes cURL indispensable for fast debugging, continuous integration smoke tests, and automated provisioning scripts.",
+        ],
+        callout: {
+          title: "Key Capabilities when Interacting with APIs",
+          items: [
+            "Send HTTP requests via any terminal or shell script",
+            "Full support for GET, POST, PUT, PATCH, DELETE, OPTIONS, and HEAD",
+            "Inject authorization tokens and custom HTTP headers effortlessly",
+            "Direct visibility into raw response headers (-i) and status codes (-w '%{http_code}')",
           ],
         },
       },
