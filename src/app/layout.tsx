@@ -82,7 +82,7 @@ export default function RootLayout({
             <div
               className="fixed bottom-0 left-0 right-0 z-40 h-[100px] pointer-events-none bottom-blur-vignette"
               style={{
-                backdropFilter: "blur(1px)",
+                backdropFilter: "blur(16px)",
                 WebkitBackdropFilter: "blur(16px)",
                 maskImage:
                   "linear-gradient(to top, black 0%, black 20%, transparent 100%)",

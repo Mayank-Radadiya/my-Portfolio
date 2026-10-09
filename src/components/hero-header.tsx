@@ -10,13 +10,11 @@ import {
   Layers,
   GitBranch,
   Cpu,
+  type LucideIcon,
 } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 
-const STAT_ICONS: Record<
-  string,
-  React.ComponentType<{ size?: number; className?: string }>
-> = {
+const STAT_ICONS: Record<string, LucideIcon> = {
   Layers,
   GitBranch,
   Cpu,

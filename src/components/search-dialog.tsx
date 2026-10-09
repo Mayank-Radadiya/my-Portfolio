@@ -17,6 +17,7 @@ import {
   User,
   GraduationCap,
   Mail,
+  type LucideIcon,
 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 import { BLOG_POSTS } from "@/data/blogs";
@@ -28,8 +29,9 @@ export interface SearchItem {
   name: string;
   type: SearchItemType;
   href: string;
-  icon: React.ComponentType<{ className?: string; size?: number }>;
+  icon: LucideIcon;
   description?: string;
+  tags?: readonly string[];
 }
 
 export interface SearchDialogProps {
@@ -67,7 +69,7 @@ const STATIC_SEARCH_ITEMS: readonly SearchItem[] = [
 const QUICK_BADGES: readonly {
   name: string;
   href: string;
-  icon: React.ComponentType<{ className?: string; size?: number }>;
+  icon: LucideIcon;
 }[] = [
   { name: "Home", href: "/", icon: Home },
   { name: "Work", href: "/#work", icon: Briefcase },
@@ -116,6 +118,7 @@ export function SearchDialog({
       href: `/blogs/${post.slug}`,
       icon: FileText,
       description: post.description,
+      tags: post.tags,
     }));
   }, []);
 
@@ -132,7 +135,8 @@ export function SearchDialog({
       (item) =>
         item.name.toLowerCase().includes(trimmed) ||
         item.type.toLowerCase().includes(trimmed) ||
-        (item.description && item.description.toLowerCase().includes(trimmed)),
+        (item.description && item.description.toLowerCase().includes(trimmed)) ||
+        (item.tags && item.tags.some((tag) => tag.toLowerCase().includes(trimmed))),
     );
   }, [searchQuery, allSearchItems]);
 
@@ -326,6 +330,7 @@ export function SearchDialog({
                   return (
                     <button
                       key={item.href}
+                      type="button"
                       ref={(el) => {
                         itemRefs.current[index] = el;
                       }}
@@ -394,6 +399,7 @@ export function SearchDialog({
                   return (
                     <button
                       key={item.href}
+                      type="button"
                       ref={(el) => {
                         itemRefs.current[index] = el;
                       }}

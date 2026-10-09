@@ -127,23 +127,23 @@ git commit -m "feat: implement ambient theme styling, cursor effect and backgrou
 - Consumes: `PORTFOLIO_DATA`, `BLOG_POSTS`, `useTheme`
 - Produces: Fixed frosted top bar with ⌘K search dialog, page/anchor navigation, and theme switcher
 
-- [ ] **Step 1: Create src/components/search-dialog.tsx**
+- [x] **Step 1: Create src/components/search-dialog.tsx**
 Modal dialog with:
 - Global shortcut listener (`⌘K` / `Ctrl+K`) and `Esc` close handler.
 - Real-time search query filtering across sections (Work, Projects, About, Education, Contact) and blog articles.
 - Quick link badges when input is empty.
 - Smooth scrolling or route transition on item selection.
 
-- [ ] **Step 2: Create src/components/navbar.tsx**
+- [x] **Step 2: Create src/components/navbar.tsx**
 Fixed top navigation bar with:
 - Left: Avatar thumbnail linked to `/` and section links (`Work`, `Projects`, `Blogs`).
 - Right: Search trigger button with `⌘K` badge and Theme toggle button (Sun/Moon).
 - Smooth blur backdrop.
 
-- [ ] **Step 3: Verify in browser / build**
+- [x] **Step 3: Verify in browser / build**
 Run `bun run build` to ensure search dialog and navbar pass TypeScript and linting checks.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 ```bash
 git add src/components/search-dialog.tsx src/components/navbar.tsx
 git commit -m "feat: add fixed navigation bar and command palette search dialog"
@@ -161,7 +161,7 @@ git commit -m "feat: add fixed navigation bar and command palette search dialog"
 - Consumes: `PORTFOLIO_DATA.identity`, `PORTFOLIO_DATA.stats`, `PORTFOLIO_DATA.bento`
 - Produces: Masthead with avatar, active presence badge, dashed tech badges, 4-col stats grid, bento row (live IST clock, Bengaluru location, current focus: FlowX), and Spotify playback card
 
-- [ ] **Step 1: Create src/components/hero-header.tsx**
+- [x] **Step 1: Create src/components/hero-header.tsx**
 Render:
 - Avatar with `/avatar.jpeg` and accent ring (`amber-300` / `sky-200`) + pinging green status dot.
 - Headline: "Hi, I'm Mayank — A Full-Stack Developer."
@@ -170,7 +170,7 @@ Render:
 - 4-column stats grid (Projects Shipped, GitHub Commits, Technologies, Lines of Code).
 - Bento status row (Bengaluru location, ticking live IST clock with second updates, Current Focus: Building FlowX).
 
-- [ ] **Step 2: Create src/components/spotify-card.tsx**
+- [x] **Step 2: Create src/components/spotify-card.tsx**
 Render:
 - Album art with rounded corners.
 - Animated green Spotify equalizer icon.
@@ -178,10 +178,10 @@ Render:
 - Track name, artist details, and direct Spotify link.
 - Graceful default track display so the card is never blank.
 
-- [ ] **Step 3: Verify build**
+- [x] **Step 3: Verify build**
 Run `bun run build`.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 ```bash
 git add src/components/hero-header.tsx src/components/spotify-card.tsx
 git commit -m "feat: add hero header with bento widgets and spotify card"
@@ -198,17 +198,17 @@ git commit -m "feat: add hero header with bento widgets and spotify card"
 - Consumes: `PORTFOLIO_DATA.techStack`
 - Produces: Grid of 48px skill cards with hover scaling and floating tooltips
 
-- [ ] **Step 1: Create src/components/tech-stack.tsx**
+- [x] **Step 1: Create src/components/tech-stack.tsx**
 Render:
 - Section header: "Expertise / Tech Stack & Tools".
 - Flex wrap container of 48px rounded-xl cards with icons from `skillicons.dev` and SVGs.
 - Hover interaction: `scale-110 shadow-lg border-neutral-600`.
 - Floating tooltip displaying technology name and category description.
 
-- [ ] **Step 2: Verify build**
+- [x] **Step 2: Verify build**
 Run `bun run build`.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 ```bash
 git add src/components/tech-stack.tsx
 git commit -m "feat: implement interactive tech stack section with animated tooltips"
@@ -225,7 +225,7 @@ git commit -m "feat: implement interactive tech stack section with animated tool
 - Consumes: `PORTFOLIO_DATA.projects`
 - Produces: Responsive 2-column project grid with video/image previews, tech chips, operational indicators, and show more/less toggle
 
-- [ ] **Step 1: Create src/components/projects-section.tsx**
+- [x] **Step 1: Create src/components/projects-section.tsx**
 Render:
 - Header: "Featured / Projects" + "View All on GitHub" link.
 - Card grid featuring FlowX, CodeHub, Zoom Clone, Learnify LMS:
@@ -236,10 +236,10 @@ Render:
   - Operational footer: green status dot ("All Systems Operational") + "View Details" link.
 - "Show More Projects" / "Show Less" toggle button.
 
-- [ ] **Step 2: Verify build**
+- [x] **Step 2: Verify build**
 Run `bun run build`.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 ```bash
 git add src/components/projects-section.tsx
 git commit -m "feat: create featured projects showcase with media previews and status tags"
@@ -258,19 +258,19 @@ git commit -m "feat: create featured projects showcase with media previews and s
 - Consumes: `PORTFOLIO_DATA.experience`, `PORTFOLIO_DATA.education`, `PORTFOLIO_DATA.githubUsername`
 - Produces: Career path milestones, education bento cards, and GitHub contribution calendar
 
-- [ ] **Step 1: Create src/components/experience-section.tsx**
+- [x] **Step 1: Create src/components/experience-section.tsx**
 Bento card for Mayank's Full-Stack Developer milestones with period pill and orange `ChevronRight` markers.
 
-- [ ] **Step 2: Create src/components/education-section.tsx**
+- [x] **Step 2: Create src/components/education-section.tsx**
 Bento cards for Jain University, Kaushal Vidyabhavan, and Gurukul Surat with logos and graduation years.
 
-- [ ] **Step 3: Create src/components/github-activity.tsx**
+- [x] **Step 3: Create src/components/github-activity.tsx**
 Card with total contributions count, and `react-github-calendar` styled with emerald cells for `@Mayank-Radadiya`.
 
-- [ ] **Step 4: Verify build**
+- [x] **Step 4: Verify build**
 Run `bun run build`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 ```bash
 git add src/components/experience-section.tsx src/components/education-section.tsx src/components/github-activity.tsx
 git commit -m "feat: add experience, education and github activity sections"
@@ -289,19 +289,19 @@ git commit -m "feat: add experience, education and github activity sections"
 - Consumes: All components from Tasks 5–8, `@emailjs/browser`, `react-hot-toast`
 - Produces: Complete main landing page `/`
 
-- [ ] **Step 1: Create src/components/contact-section.tsx**
+- [x] **Step 1: Create src/components/contact-section.tsx**
 Interactive form with Name, Email, Message inputs, submit button with loading state, and toast feedback.
 
-- [ ] **Step 2: Create src/components/footer.tsx**
+- [x] **Step 2: Create src/components/footer.tsx**
 "Let's build something amazing" gradient header, subtext, mailto link, social buttons, and copyright line.
 
-- [ ] **Step 3: Assemble src/app/page.tsx**
+- [x] **Step 3: Assemble src/app/page.tsx**
 Integrate `HeroHeader`, `SpotifyCard`, `TechStack`, `ExperienceSection`, `ProjectsSection`, `EducationSection`, `GitHubActivity`, `ContactSection`, and `Footer` in sequence with subtle dividers matching the reference.
 
-- [ ] **Step 4: Verify build**
+- [x] **Step 4: Verify build**
 Run `bun run build`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 ```bash
 git add src/components/contact-section.tsx src/components/footer.tsx src/app/page.tsx
 git commit -m "feat: assemble main portfolio page with contact section and footer"
@@ -319,23 +319,23 @@ git commit -m "feat: assemble main portfolio page with contact section and foote
 - Consumes: `BLOG_POSTS` from `src/data/blogs.ts`
 - Produces: Complete `/blogs` directory with tag filters and `/blogs/[slug]` reading pages
 
-- [ ] **Step 1: Create src/app/blogs/page.tsx**
+- [x] **Step 1: Create src/app/blogs/page.tsx**
 Blogs archive page with:
 - Header and description.
 - Popular tag filter pills ("All", "Networking", "Systems", "APIs") with active states.
 - Responsive grid of blog cards with cover image, tags, title, description, and read time.
 
-- [ ] **Step 2: Create src/app/blogs/[slug]/page.tsx**
+- [x] **Step 2: Create src/app/blogs/[slug]/page.tsx**
 Article reader page with:
 - Dynamic route resolution based on slug.
 - Article header: category pill, title, date, read time.
 - Deep technical content ported from reference (*How DNS Resolution Works* and *What is cURL and How to Use It*).
 - Syntax-highlighted code blocks, diagrams, and back link to `/blogs`.
 
-- [ ] **Step 3: Verify build**
+- [x] **Step 3: Verify build**
 Run `bun run build` to confirm all dynamic routes generate cleanly.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 ```bash
 git add src/app/blogs/page.tsx src/app/blogs/[slug]/page.tsx
 git commit -m "feat: implement blogs hub and individual article readers"

@@ -59,7 +59,7 @@ export function TechStack({
               tabIndex={0}
               role="button"
               aria-label={`${tech.name}: ${tech.desc}`}
-              className="relative group focus:outline-hidden"
+              className={cn("relative group focus:outline-none", isHovered && "z-20")}
             >
               {/* 48px square card */}
               <div
@@ -79,7 +79,7 @@ export function TechStack({
                     height={24}
                     loading="lazy"
                     decoding="async"
-                    className="w-6 h-6 rounded-xs object-contain select-none pointer-events-none"
+                    className="w-6 h-6 rounded-sm object-contain select-none pointer-events-none"
                     onError={() => {
                       setFailedIcons((prev) => ({
                         ...prev,

@@ -23,7 +23,7 @@ function TechIcon({ techName, isDarkMode }: TechIconProps) {
 
   if (imgError) {
     return (
-      <span className="w-3 h-3 rounded-xs bg-neutral-200 dark:bg-neutral-800 text-[8px] font-bold inline-flex items-center justify-center shrink-0 text-neutral-600 dark:text-neutral-400">
+      <span className="w-3 h-3 rounded-sm bg-neutral-200 dark:bg-neutral-800 text-[8px] font-bold inline-flex items-center justify-center shrink-0 text-neutral-600 dark:text-neutral-400">
         {techName.slice(0, 1).toUpperCase()}
       </span>
     );
