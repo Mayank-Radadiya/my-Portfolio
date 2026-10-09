@@ -2,25 +2,46 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
+import { Search, X } from "lucide-react";
 import { BLOG_POSTS, getAllBlogTags } from "@/data/blogs";
 import { cn } from "@/lib/utils";
 
 export default function BlogsPage() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const tags = useMemo(() => {
     return getAllBlogTags();
   }, []);
 
   const filteredPosts = useMemo(() => {
-    if (!selectedTag) return BLOG_POSTS;
-    return BLOG_POSTS.filter((post) => post.tags.includes(selectedTag));
-  }, [selectedTag]);
+    let posts = BLOG_POSTS;
+    if (selectedTag) {
+      posts = posts.filter((post) => post.tags.includes(selectedTag));
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      posts = posts.filter((post) => {
+        return (
+          post.title.toLowerCase().includes(q) ||
+          post.description.toLowerCase().includes(q) ||
+          post.tags.some((tag) => tag.toLowerCase().includes(q)) ||
+          post.category.toLowerCase().includes(q)
+        );
+      });
+    }
+    return posts;
+  }, [selectedTag, searchQuery]);
+
+  const handleResetFilters = () => {
+    setSelectedTag(null);
+    setSearchQuery("");
+  };
 
   return (
     <main className="max-w-3xl mx-auto px-6 pt-32 pb-32 relative z-10">
       {/* Header Section */}
-      <div className="text-center space-y-4 mb-16">
+      <div className="text-center space-y-4 mb-12">
         <h1 className="text-5xl font-bold tracking-tight font-heading text-neutral-900 dark:text-white">
           Blogs
         </h1>
@@ -28,6 +49,33 @@ export default function BlogsPage() {
           Thoughts, tutorials, and insights on engineering, and programming.
         </p>
         <div className="h-px w-full max-w-sm mx-auto mt-8 bg-neutral-200 dark:bg-neutral-800" />
+      </div>
+
+      {/* In-Page Search Input */}
+      <div className="mb-10">
+        <div className="relative">
+          <Search
+            size={18}
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search articles by title, tag, or keyword..."
+            className="w-full pl-11 pr-10 py-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/60 text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-400 dark:focus:ring-neutral-600 transition-all shadow-xs"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors cursor-pointer"
+              aria-label="Clear search"
+            >
+              <X size={16} />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Popular Tags Section */}
@@ -71,10 +119,19 @@ export default function BlogsPage() {
         </div>
       </div>
 
-      {/* Latest Posts Section */}
+      {/* Latest Posts / Results Section */}
       <div className="mb-16">
-        <h2 className="text-xl font-bold mb-8 flex items-end gap-2 font-heading text-neutral-900 dark:text-white">
-          {selectedTag ? `Posts tagged "${selectedTag}"` : "Latest Posts"}{" "}
+        <h2 className="text-xl font-bold mb-8 flex flex-wrap items-end gap-2 font-heading text-neutral-900 dark:text-white">
+          {searchQuery ? (
+            <span>
+              Search results for &ldquo;{searchQuery}&rdquo;
+              {selectedTag ? ` in #${selectedTag}` : ""}
+            </span>
+          ) : selectedTag ? (
+            <span>Posts tagged &ldquo;{selectedTag}&rdquo;</span>
+          ) : (
+            <span>Latest Posts</span>
+          )}{" "}
           <span className="text-sm font-normal text-neutral-500">
             ({filteredPosts.length} post
             {filteredPosts.length !== 1 ? "s" : ""})
@@ -82,9 +139,18 @@ export default function BlogsPage() {
         </h2>
 
         {filteredPosts.length === 0 ? (
-          <p className="text-center py-12 text-neutral-500">
-            No posts found with this tag.
-          </p>
+          <div className="text-center py-16 space-y-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30">
+            <p className="text-neutral-500">
+              No posts found matching your search criteria.
+            </p>
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="px-4 py-2 text-xs font-medium rounded-full bg-neutral-900 text-white dark:bg-white dark:text-black hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              Clear filters
+            </button>
+          </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {filteredPosts.map((post) => (

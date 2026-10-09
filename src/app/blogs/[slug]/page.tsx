@@ -8,6 +8,7 @@ import {
   User,
   ArrowLeft,
   ArrowRight,
+  ChevronRight,
   Github,
   Linkedin,
 } from "lucide-react";
@@ -81,6 +82,33 @@ export default function BlogPostPage({ params }: PageProps) {
 
   return (
     <main className="max-w-3xl mx-auto px-6 pt-32 pb-32 relative z-10">
+      {/* Breadcrumb Trail */}
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-8 flex items-center gap-1.5 text-xs text-neutral-500 flex-wrap"
+      >
+        <Link
+          href="/"
+          className="hover:text-neutral-900 dark:hover:text-white transition-colors"
+        >
+          Home
+        </Link>
+        <ChevronRight size={13} className="text-neutral-400 shrink-0" />
+        <Link
+          href="/blogs"
+          className="hover:text-neutral-900 dark:hover:text-white transition-colors"
+        >
+          Blogs
+        </Link>
+        <ChevronRight size={13} className="text-neutral-400 shrink-0" />
+        <span
+          className="text-neutral-700 dark:text-neutral-300 font-medium truncate max-w-[200px] sm:max-w-[360px]"
+          title={post.title}
+        >
+          {post.title}
+        </span>
+      </nav>
+
       {/* Back Link */}
       <Link
         href="/blogs"
