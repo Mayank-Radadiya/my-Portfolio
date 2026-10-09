@@ -20,21 +20,15 @@ export default function Page() {
 
       <hr className="border-neutral-200 dark:border-neutral-900" />
 
-      <section id="work">
-        <ExperienceSection />
-      </section>
+      <ExperienceSection id="work" />
 
       <hr className="border-neutral-200 dark:border-neutral-900" />
 
-      <section id="projects">
-        <ProjectsSection />
-      </section>
+      <ProjectsSection id="projects" />
 
       <hr className="border-neutral-200 dark:border-neutral-900" />
 
-      <section id="education">
-        <EducationSection />
-      </section>
+      <EducationSection id="education" />
 
       <hr className="border-neutral-200 dark:border-neutral-900" />
 
@@ -42,9 +36,7 @@ export default function Page() {
 
       <hr className="border-neutral-200 dark:border-neutral-900" />
 
-      <section id="contact">
-        <ContactSection />
-      </section>
+      <ContactSection id="contact" />
 
       <hr className="border-neutral-200 dark:border-neutral-900" />
 

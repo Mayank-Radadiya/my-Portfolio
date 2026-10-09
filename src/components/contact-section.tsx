@@ -39,6 +39,7 @@ export function ContactSection({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading) return;
 
     const trimmedName = form.name.trim();
     const trimmedEmail = form.email.trim();
