@@ -6,7 +6,9 @@ import emailjs from "@emailjs/browser";
 import toast from "react-hot-toast";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { useSound } from "@/components/sound-provider";
+import { useMinecraft } from "@/components/minecraft/minecraft-provider";
 import { SectionTitle, BlurReveal } from "@/components/blueprint-frame";
+import { PixelCampfire } from "@/components/minecraft/pixel-icons";
 import { cn } from "@/lib/utils";
 
 export interface ContactSectionProps {
@@ -19,6 +21,7 @@ export function ContactSection({
   id = "contact",
 }: ContactSectionProps) {
   const { play } = useSound();
+  const { addXp } = useMinecraft();
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [loading, setLoading] = useState(false);
 
@@ -42,6 +45,10 @@ export function ContactSection({
       return;
     }
 
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
     const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
     const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
     const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
@@ -56,6 +63,7 @@ export function ContactSection({
 
     if (!serviceId || !templateId || !publicKey) {
       play("success");
+      addXp(5, cx, cy, "xp");
       triggerMailto();
       toast.success("Opening your email client...");
       setForm({ name: "", email: "", message: "" });
@@ -79,11 +87,12 @@ export function ContactSection({
         ),
         {
           loading: "Sending message...",
-          success: "Message sent! I'll reply soon.",
+          success: "Message sent! +5 XP",
           error: "Could not send directly. Opening email client...",
         },
       );
       play("success");
+      addXp(5, cx, cy, "xp");
       setForm({ name: "", email: "", message: "" });
     } catch {
       triggerMailto();
@@ -95,19 +104,23 @@ export function ContactSection({
   return (
     <section id={id} className={cn("space-y-5", className)}>
       <BlurReveal>
-        <SectionTitle eyebrow="Say Hello" title="Get in Touch" />
+        <SectionTitle
+          eyebrow="Book & Quill"
+          title="Get in Touch"
+          icon={<PixelCampfire className="size-3.5" />}
+        />
       </BlurReveal>
 
       <BlurReveal delay={0.05}>
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <div className="mc-panel p-5 sm:p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
                 <label
                   htmlFor="contact-name"
-                  className="text-xs font-medium text-muted-foreground"
+                  className="font-silkscreen text-[9.5px] uppercase text-muted-foreground"
                 >
-                  Name
+                  Player Name
                 </label>
                 <input
                   id="contact-name"
@@ -117,15 +130,15 @@ export function ContactSection({
                   value={form.name}
                   onChange={handleChange}
                   placeholder="Your name"
-                  className="w-full rounded-xl border border-border bg-secondary/40 px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-foreground/40 transition-colors"
+                  className="mc-slot w-full px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-sakura-400 dark:focus:border-campfire-400"
                 />
               </div>
               <div className="space-y-1.5">
                 <label
                   htmlFor="contact-email"
-                  className="text-xs font-medium text-muted-foreground"
+                  className="font-silkscreen text-[9.5px] uppercase text-muted-foreground"
                 >
-                  Email
+                  Email Address
                 </label>
                 <input
                   id="contact-email"
@@ -135,7 +148,7 @@ export function ContactSection({
                   value={form.email}
                   onChange={handleChange}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-border bg-secondary/40 px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-foreground/40 transition-colors"
+                  className="mc-slot w-full px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-sakura-400 dark:focus:border-campfire-400"
                 />
               </div>
             </div>
@@ -143,9 +156,9 @@ export function ContactSection({
             <div className="space-y-1.5">
               <label
                 htmlFor="contact-message"
-                className="text-xs font-medium text-muted-foreground"
+                className="font-silkscreen text-[9.5px] uppercase text-muted-foreground"
               >
-                Message
+                Message Sign
               </label>
               <textarea
                 id="contact-message"
@@ -155,7 +168,7 @@ export function ContactSection({
                 value={form.message}
                 onChange={handleChange}
                 placeholder="Tell me about your idea, role, or project..."
-                className="w-full rounded-xl border border-border bg-secondary/40 px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-foreground/40 transition-colors resize-none"
+                className="mc-slot w-full px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-sakura-400 dark:focus:border-campfire-400 resize-none"
               />
             </div>
 
@@ -164,7 +177,7 @@ export function ContactSection({
                 type="submit"
                 disabled={loading}
                 onMouseEnter={() => play("tick")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-4 py-2 text-[13px] font-medium text-background transition-all hover:opacity-90 tactile-btn cursor-pointer disabled:opacity-50"
+                className="mc-btn mc-btn-emerald inline-flex items-center gap-2 px-4 py-2 font-silkscreen text-[10px] cursor-pointer disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -181,7 +194,7 @@ export function ContactSection({
 
               <a
                 href={`mailto:${PORTFOLIO_DATA.contact.email}`}
-                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
                 <span>{PORTFOLIO_DATA.contact.email}</span>
                 <ArrowUpRight className="size-3" />

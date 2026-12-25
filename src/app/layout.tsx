@@ -1,4 +1,6 @@
 import { BackgroundPattern } from "@/components/background-pattern";
+import { MinecraftProvider } from "@/components/minecraft/minecraft-provider";
+import { SakuraAmbient } from "@/components/minecraft/sakura-ambient";
 import Navbar from "@/components/navbar";
 import { Oneko } from "@/components/oneko";
 import { SoundProvider } from "@/components/sound-provider";
@@ -7,7 +9,13 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
-import { Hanken_Grotesk, JetBrains_Mono, Caveat } from "next/font/google";
+import {
+  Hanken_Grotesk,
+  JetBrains_Mono,
+  Caveat,
+  Pixelify_Sans,
+  Silkscreen,
+} from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 
@@ -15,6 +23,18 @@ const fontSans = Hanken_Grotesk({
   subsets: ["latin"],
   variable: "--font-sans",
   weight: ["400", "500", "600", "700"],
+});
+
+const fontPixel = Pixelify_Sans({
+  subsets: ["latin"],
+  variable: "--font-pixel",
+  weight: ["400", "500", "600", "700"],
+});
+
+const fontSilkscreen = Silkscreen({
+  subsets: ["latin"],
+  variable: "--font-silkscreen",
+  weight: ["400", "700"],
 });
 
 const fontMono = JetBrains_Mono({
@@ -68,32 +88,37 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         className={cn(
-          "min-h-screen bg-background text-foreground font-sans antialiased overflow-x-hidden selection:bg-sky-500/20 selection:text-sky-900 dark:selection:bg-sky-400/25 dark:selection:text-sky-200",
+          "min-h-screen bg-background text-foreground font-sans antialiased overflow-x-hidden selection:bg-sakura-300/45 selection:text-sakura-900 dark:selection:bg-campfire-400/30 dark:selection:text-campfire-300",
           fontSans.variable,
+          fontPixel.variable,
+          fontSilkscreen.variable,
           fontMono.variable,
           fontCaveat.variable,
         )}
       >
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <SoundProvider>
-            <TooltipProvider delayDuration={0}>
-              <Toaster
-                toastOptions={{
-                  className:
-                    "!bg-card !text-foreground !border !border-border !font-mono !text-xs !shadow-lg",
-                }}
-              />
-              <BackgroundPattern />
-              <Navbar />
-              {children}
-              {/* Subtle bottom frosted edge */}
-              <div
-                className="fixed bottom-0 left-0 right-0 z-10 h-14 pointer-events-none bottom-blur-vignette"
-                aria-hidden="true"
-              />
-              <Oneko />
-            </TooltipProvider>
-          </SoundProvider>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <MinecraftProvider>
+            <SoundProvider>
+              <TooltipProvider delayDuration={0}>
+                <Toaster
+                  toastOptions={{
+                    className:
+                      "!mc-tooltip !rounded-none !font-silkscreen !text-[11px] !text-white !px-3.5 !py-2.5",
+                  }}
+                />
+                <BackgroundPattern />
+                <SakuraAmbient />
+                <Navbar />
+                {children}
+                {/* Subtle bottom ambient edge */}
+                <div
+                  className="fixed bottom-0 left-0 right-0 z-10 h-12 pointer-events-none bottom-blur-vignette"
+                  aria-hidden="true"
+                />
+                <Oneko />
+              </TooltipProvider>
+            </SoundProvider>
+          </MinecraftProvider>
         </ThemeProvider>
       </body>
     </html>

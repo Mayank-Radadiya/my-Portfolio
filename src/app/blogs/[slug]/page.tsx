@@ -81,28 +81,22 @@ export default function BlogPostPage({ params }: PageProps) {
       : null;
 
   return (
-    <main className="max-w-3xl mx-auto px-6 pt-32 pb-32 relative z-10">
+    <main className="max-w-[660px] mx-auto px-4 sm:px-5 pt-28 pb-28 relative">
       {/* Breadcrumb Trail */}
       <nav
         aria-label="Breadcrumb"
-        className="mb-8 flex items-center gap-1.5 text-xs text-neutral-500 flex-wrap"
+        className="mb-6 flex items-center gap-1.5 font-silkscreen text-[9px] text-muted-foreground flex-wrap"
       >
-        <Link
-          href="/"
-          className="hover:text-neutral-900 dark:hover:text-white transition-colors"
-        >
+        <Link href="/" className="hover:text-foreground transition-colors">
           Home
         </Link>
-        <ChevronRight size={13} className="text-neutral-400 shrink-0" />
-        <Link
-          href="/blogs"
-          className="hover:text-neutral-900 dark:hover:text-white transition-colors"
-        >
+        <ChevronRight size={12} className="shrink-0" />
+        <Link href="/blogs" className="hover:text-foreground transition-colors">
           Blogs
         </Link>
-        <ChevronRight size={13} className="text-neutral-400 shrink-0" />
+        <ChevronRight size={12} className="shrink-0" />
         <span
-          className="text-neutral-700 dark:text-neutral-300 font-medium truncate max-w-[200px] sm:max-w-[360px]"
+          className="text-foreground truncate max-w-[200px] sm:max-w-[340px]"
           title={post.title}
         >
           {post.title}
@@ -112,28 +106,28 @@ export default function BlogPostPage({ params }: PageProps) {
       {/* Back Link */}
       <Link
         href="/blogs"
-        className="inline-flex items-center gap-2 text-sm font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors mb-10 group"
+        className="mc-btn mc-btn-stone inline-flex items-center gap-2 px-3 py-1.5 font-silkscreen text-[9.5px] text-foreground mb-8 group"
       >
         <ArrowLeft
-          size={16}
-          className="group-hover:-translate-x-1 transition-transform"
+          size={13}
+          className="group-hover:-translate-x-0.5 transition-transform"
         />
         Back to Blogs
       </Link>
 
       {/* Meta Header */}
-      <header className="mb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.15em] mb-6 bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300">
+      <header className="mb-10">
+        <div className="inline-flex items-center gap-2 px-2.5 py-1 mb-5 border-2 border-sakura-400/70 bg-sakura-100/70 dark:bg-sakura-900/40 font-silkscreen text-[9px] uppercase tracking-wider text-sakura-600 dark:text-sakura-200">
           {post.category}
         </div>
 
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-8 leading-tight font-heading text-neutral-900 dark:text-white">
+        <h1 className="font-pixel text-3xl sm:text-5xl font-bold tracking-tight mb-6 leading-tight text-foreground">
           {post.title}
         </h1>
 
-        <div className="flex flex-wrap gap-6 text-sm font-medium text-neutral-500">
-          <span className="flex items-center gap-2">
-            <Calendar size={16} strokeWidth={1.5} />
+        <div className="flex flex-wrap gap-4 font-mono text-xs text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <Calendar size={14} strokeWidth={1.6} />
             {new Date(post.publishedAt + "T00:00:00").toLocaleDateString(
               "en-US",
               {
@@ -143,39 +137,40 @@ export default function BlogPostPage({ params }: PageProps) {
               },
             )}
           </span>
-          <span className="flex items-center gap-2">
-            <Clock size={16} strokeWidth={1.5} />
+          <span className="flex items-center gap-1.5">
+            <Clock size={14} strokeWidth={1.6} />
             {post.readTime}
           </span>
-          <span className="flex items-center gap-2">
-            <User size={16} strokeWidth={1.5} />
+          <span className="flex items-center gap-1.5">
+            <User size={14} strokeWidth={1.6} />
             {post.author}
           </span>
         </div>
       </header>
 
       {/* Hero Cover Image */}
-      <div className="w-full aspect-video rounded-2xl overflow-hidden mb-16 border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900">
-        <img
-          src={post.image}
-          alt={post.title}
-          className="w-full h-full object-cover"
-        />
+      <div className="mc-panel p-2 mb-12">
+        <div className="w-full aspect-video overflow-hidden border-2 border-[var(--line-strong)] bg-secondary">
+          <img
+            src={post.image}
+            alt={post.title}
+            className="w-full h-full object-cover"
+          />
+        </div>
       </div>
 
       {/* Article Content */}
-      <article className="space-y-16 text-neutral-700 dark:text-neutral-300">
+      <article className="space-y-14 text-foreground/90">
         {post.sections.map((section, idx) => (
-          <section key={idx} className="space-y-6">
+          <section key={idx} className="space-y-5">
             {section.title && (
-              <h2 className="text-2xl font-bold tracking-tight font-heading text-neutral-900 dark:text-white">
+              <h2 className="font-pixel text-2xl font-bold tracking-tight text-foreground">
                 {section.title}
               </h2>
             )}
 
-            {/* Paragraphs */}
             {section.paragraphs && section.paragraphs.length > 0 && (
-              <div className="space-y-4 text-base leading-relaxed">
+              <div className="space-y-4 text-[15px] leading-relaxed text-muted-foreground">
                 {section.paragraphs.map((p, pIdx) => {
                   const isBullet = p.startsWith("→ ");
                   return (
@@ -183,7 +178,7 @@ export default function BlogPostPage({ params }: PageProps) {
                       key={pIdx}
                       className={cn(
                         isBullet &&
-                          "border-l-2 border-neutral-300 dark:border-neutral-700 pl-4 py-0.5",
+                          "border-l-4 border-sakura-400 dark:border-emeraldmc-400 pl-4 py-0.5 text-foreground/90",
                       )}
                     >
                       {p}
@@ -193,24 +188,23 @@ export default function BlogPostPage({ params }: PageProps) {
               </div>
             )}
 
-            {/* Callout */}
             {section.callout && (
-              <div className="p-5 rounded-xl border bg-neutral-100 dark:bg-neutral-900/50 border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200">
+              <div className="mc-panel p-5">
                 {section.callout.title && (
-                  <p className="font-bold mb-2 text-neutral-900 dark:text-white">
+                  <p className="font-pixel text-lg font-bold mb-2 text-foreground">
                     {section.callout.title}
                   </p>
                 )}
                 {section.callout.text && (
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-2">
+                  <p className="text-sm text-muted-foreground mb-2">
                     {section.callout.text}
                   </p>
                 )}
                 {section.callout.items && section.callout.items.length > 0 && (
-                  <ul className="space-y-2 text-sm text-neutral-600 dark:text-neutral-400 mt-2">
+                  <ul className="space-y-2 text-sm text-muted-foreground mt-2">
                     {section.callout.items.map((item, itemIdx) => (
-                      <li key={itemIdx} className="flex items-start gap-2">
-                        <span className="text-neutral-400 shrink-0">•</span>
+                      <li key={itemIdx} className="flex items-start gap-2.5">
+                        <span className="mt-2 size-1.5 bg-sakura-400 dark:bg-emeraldmc-400 shrink-0" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -219,7 +213,6 @@ export default function BlogPostPage({ params }: PageProps) {
               </div>
             )}
 
-            {/* Code Block */}
             {section.codeBlock && (
               <CodeBlock
                 code={section.codeBlock.code}
@@ -228,36 +221,35 @@ export default function BlogPostPage({ params }: PageProps) {
               />
             )}
 
-            {/* Table */}
             {section.table && (
-              <div className="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
+              <div className="mc-panel overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-neutral-100 dark:bg-neutral-800">
+                    <tr className="bg-secondary/70 border-b-2 border-[var(--line)]">
                       {section.table.headers.map((header, hIdx) => (
                         <th
                           key={hIdx}
-                          className="text-left p-4 font-bold text-neutral-900 dark:text-white"
+                          className="text-left p-3.5 font-silkscreen text-[10px] uppercase text-foreground"
                         >
                           {header}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="bg-white dark:bg-neutral-900/50">
+                  <tbody>
                     {section.table.rows.map((row, rIdx) => (
                       <tr
                         key={rIdx}
-                        className="border-t border-neutral-200 dark:border-neutral-800"
+                        className="border-t border-dashed border-[var(--line)]"
                       >
                         {row.map((cell, cIdx) => (
                           <td
                             key={cIdx}
                             className={cn(
-                              "p-4",
+                              "p-3.5",
                               cIdx === 0
-                                ? "text-neutral-900 dark:text-neutral-100 font-medium"
-                                : "text-neutral-600 dark:text-neutral-400",
+                                ? "text-foreground font-semibold"
+                                : "text-muted-foreground",
                             )}
                           >
                             {cell}
@@ -270,10 +262,9 @@ export default function BlogPostPage({ params }: PageProps) {
               </div>
             )}
 
-            {/* Diagram */}
             {section.diagram && (
-              <div className="my-8">
-                <div className="w-full rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900">
+              <div className="my-6">
+                <div className="mc-panel p-2">
                   <img
                     src={section.diagram.src}
                     alt={section.diagram.alt}
@@ -281,25 +272,21 @@ export default function BlogPostPage({ params }: PageProps) {
                   />
                 </div>
                 {section.diagram.caption && (
-                  <p className="mt-3 text-xs text-center text-neutral-500">
+                  <p className="mt-2.5 font-mono text-xs text-center text-muted-foreground">
                     {section.diagram.caption}
                   </p>
                 )}
               </div>
             )}
 
-            {/* Stats */}
             {section.stats && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 my-6">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
                 {section.stats.map((stat, sIdx) => (
-                  <div
-                    key={sIdx}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/30 text-center"
-                  >
-                    <div className="text-xl font-bold mb-1 text-neutral-900 dark:text-white font-heading">
+                  <div key={sIdx} className="mc-panel p-3.5 text-center">
+                    <div className="font-pixel text-2xl font-bold mb-1 text-emeraldmc-600 dark:text-emeraldmc-300">
                       {stat.val}
                     </div>
-                    <div className="text-[10px] uppercase tracking-widest font-bold text-neutral-500">
+                    <div className="font-silkscreen text-[8px] uppercase text-muted-foreground">
                       {stat.label}
                     </div>
                   </div>
@@ -307,27 +294,23 @@ export default function BlogPostPage({ params }: PageProps) {
               </div>
             )}
 
-            {/* Side-by-side comparison Cards */}
             {section.cards && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
                 {section.cards.map((card, cIdx) => (
-                  <div
-                    key={cIdx}
-                    className="p-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40"
-                  >
-                    <h3 className="text-lg font-bold mb-2 text-neutral-900 dark:text-white font-heading">
+                  <div key={cIdx} className="mc-panel p-4">
+                    <h3 className="font-pixel text-lg font-bold mb-2 text-foreground">
                       {card.title}
                     </h3>
                     {card.description && (
-                      <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
+                      <p className="text-sm text-muted-foreground mb-3">
                         {card.description}
                       </p>
                     )}
                     {card.items && (
-                      <ul className="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
+                      <ul className="space-y-2 text-sm text-muted-foreground">
                         {card.items.map((item, itemIdx) => (
                           <li key={itemIdx} className="flex items-start gap-2">
-                            <span className="text-neutral-400">•</span>
+                            <span className="mt-2 size-1.5 bg-sakura-400 dark:bg-campfire-300 shrink-0" />
                             <span>{item}</span>
                           </li>
                         ))}
@@ -338,22 +321,18 @@ export default function BlogPostPage({ params }: PageProps) {
               </div>
             )}
 
-            {/* Steps */}
             {section.steps && (
-              <div className="space-y-4 my-6">
+              <div className="space-y-3.5 my-6">
                 {section.steps.map((step, sIdx) => (
-                  <div
-                    key={sIdx}
-                    className="p-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/30"
-                  >
-                    <h3 className="font-bold mb-2 flex items-center gap-3 text-neutral-900 dark:text-white font-heading">
-                      <span className="flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 font-mono">
+                  <div key={sIdx} className="mc-panel p-4">
+                    <h3 className="font-pixel text-lg font-bold mb-2 flex items-center gap-3 text-foreground">
+                      <span className="mc-slot flex items-center justify-center size-7 font-silkscreen text-[10px] text-emeraldmc-600 dark:text-emeraldmc-300">
                         {step.step}
                       </span>
                       {step.title}
                     </h3>
                     {step.details && step.details.length > 0 && (
-                      <ul className="space-y-2 pl-10 text-sm text-neutral-600 dark:text-neutral-400">
+                      <ul className="space-y-2 pl-10 text-sm text-muted-foreground">
                         {step.details.map((detail, dIdx) => (
                           <li
                             key={dIdx}
@@ -361,7 +340,7 @@ export default function BlogPostPage({ params }: PageProps) {
                           >
                             <ArrowRight
                               size={14}
-                              className="mt-1 shrink-0 text-neutral-400 dark:text-neutral-500"
+                              className="mt-1 shrink-0 text-sakura-500 dark:text-campfire-300"
                             />
                             <span>{detail}</span>
                           </li>
@@ -376,21 +355,21 @@ export default function BlogPostPage({ params }: PageProps) {
         ))}
       </article>
 
-      {/* Post Navigation (Previous / Next) */}
+      {/* Post Navigation */}
       {(prevPost || nextPost) && (
         <nav
           aria-label="Article navigation"
-          className="mt-16 pt-8 border-t border-neutral-200 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-2 gap-4"
+          className="mt-14 pt-8 border-t-2 border-dashed border-[var(--line)] grid grid-cols-1 sm:grid-cols-2 gap-4"
         >
           {prevPost ? (
             <Link
               href={`/blogs/${prevPost.slug}`}
-              className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors group flex flex-col items-start text-left"
+              className="mc-panel p-4 group flex flex-col items-start text-left hover:-translate-y-0.5 transition-transform"
             >
-              <span className="text-xs text-neutral-500 flex items-center gap-1 mb-1">
-                <ArrowLeft size={12} /> Previous Post
+              <span className="font-silkscreen text-[8.5px] text-muted-foreground flex items-center gap-1 mb-1">
+                <ArrowLeft size={11} /> Previous
               </span>
-              <span className="font-semibold text-sm text-neutral-900 dark:text-white group-hover:underline">
+              <span className="font-pixel font-bold text-base text-foreground group-hover:text-sakura-600 dark:group-hover:text-campfire-300">
                 {prevPost.title}
               </span>
             </Link>
@@ -401,12 +380,12 @@ export default function BlogPostPage({ params }: PageProps) {
           {nextPost && (
             <Link
               href={`/blogs/${nextPost.slug}`}
-              className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors group flex flex-col items-end text-right"
+              className="mc-panel p-4 group flex flex-col items-end text-right hover:-translate-y-0.5 transition-transform"
             >
-              <span className="text-xs text-neutral-500 flex items-center gap-1 mb-1">
-                Next Post <ArrowRight size={12} />
+              <span className="font-silkscreen text-[8.5px] text-muted-foreground flex items-center gap-1 mb-1">
+                Next <ArrowRight size={11} />
               </span>
-              <span className="font-semibold text-sm text-neutral-900 dark:text-white group-hover:underline">
+              <span className="font-pixel font-bold text-base text-foreground group-hover:text-sakura-600 dark:group-hover:text-campfire-300">
                 {nextPost.title}
               </span>
             </Link>
@@ -415,22 +394,22 @@ export default function BlogPostPage({ params }: PageProps) {
       )}
 
       {/* Author Footer */}
-      <footer className="mt-16 pt-12 border-t border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row justify-between items-center gap-8">
+      <footer className="mt-14 pt-10 border-t-2 border-dashed border-[var(--line)] flex flex-col sm:flex-row justify-between items-center gap-6">
         <div className="space-y-1 text-center sm:text-left">
-          <p className="font-bold text-lg text-neutral-900 dark:text-white font-heading">
+          <p className="font-pixel font-bold text-xl text-foreground">
             {post.author}
           </p>
-          <p className="text-sm text-neutral-500">
+          <p className="text-xs text-muted-foreground">
             {PORTFOLIO_DATA.identity.role} • {PORTFOLIO_DATA.identity.location}
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           <a
             href={PORTFOLIO_DATA.contact.socials.x.url}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="X (Twitter)"
-            className="p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center"
+            className="mc-slot flex size-9 items-center justify-center text-muted-foreground hover:text-foreground"
           >
             <Icons.x className="w-4 h-4" />
           </a>
@@ -439,18 +418,18 @@ export default function BlogPostPage({ params }: PageProps) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
-            className="p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-blue-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center"
+            className="mc-slot flex size-9 items-center justify-center text-muted-foreground hover:text-foreground"
           >
-            <Linkedin size={18} />
+            <Linkedin size={16} />
           </a>
           <a
             href={PORTFOLIO_DATA.contact.socials.github.url}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
-            className="p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center"
+            className="mc-slot flex size-9 items-center justify-center text-muted-foreground hover:text-foreground"
           >
-            <Github size={18} />
+            <Github size={16} />
           </a>
         </div>
       </footer>

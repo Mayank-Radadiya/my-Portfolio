@@ -11,7 +11,7 @@ import { BlueprintDivider } from "@/components/blueprint-frame";
 
 export default function Page() {
   return (
-    <main className="relative z-10 mx-auto max-w-[660px] px-4 sm:px-5 pt-20 pb-0 space-y-11">
+    <main className="relative mx-auto max-w-[660px] px-4 sm:px-5 pt-20 pb-0 space-y-11">
       <HeroHeader />
       <SpotifyCard />
 

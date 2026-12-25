@@ -7,15 +7,14 @@ export type SoundEffect =
   | "open"
   | "close"
   | "success"
-  | "keystroke";
+  | "keystroke"
+  | "xp"
+  | "mine";
 
-class StudioSoundEngine {
+class MinecraftSoundEngine {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private lastTickTime = 0;
-  private ambientGain: GainNode | null = null;
-  private ambientSource: AudioBufferSourceNode | null = null;
-  private ambientActive = false;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -49,65 +48,42 @@ class StudioSoundEngine {
     this.ensureContext();
   }
 
-  public isAmbientPlaying() {
-    return this.ambientActive;
-  }
-
-  public toggleAmbient(): boolean {
+  /** Play a gentle pentatonic Minecraft Note Block harp pitch (0..5+) */
+  public playNote(step = 0) {
     const ctx = this.ensureContext();
-    if (!ctx) return false;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // C major pentatonic scale ascending from C5
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+    const freq = scale[Math.abs(step) % scale.length];
 
-    if (this.ambientActive && this.ambientGain) {
-      const now = ctx.currentTime;
-      this.ambientGain.gain.cancelScheduledValues(now);
-      this.ambientGain.gain.setValueAtTime(this.ambientGain.gain.value, now);
-      this.ambientGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
-      const src = this.ambientSource;
-      setTimeout(() => {
-        try {
-          src?.stop();
-        } catch {}
-      }, 500);
-      this.ambientSource = null;
-      this.ambientGain = null;
-      this.ambientActive = false;
-      return false;
-    }
-
-    // Soft synthesized rain / gentle breeze bed using pink-ish filtered noise
-    const length = ctx.sampleRate * 3;
-    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const output = buffer.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < length; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.997 * b0 + white * 0.029;
-      b1 = 0.985 * b1 + white * 0.032;
-      b2 = 0.950 * b2 + white * 0.048;
-      output[i] = (b0 + b1 + b2 + white * 0.02) * 0.28;
-    }
-
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(680, ctx.currentTime);
-
+    const osc = ctx.createOscillator();
+    const harmonic = ctx.createOscillator();
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 0.8);
+    const harmGain = ctx.createGain();
 
-    source.connect(filter);
-    filter.connect(gain);
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, now);
+    harmonic.type = "sine";
+    harmonic.frequency.setValueAtTime(freq * 2, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.065, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+    harmGain.gain.setValueAtTime(0.001, now);
+    harmGain.gain.linearRampToValueAtTime(0.018, now + 0.008);
+    harmGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+    osc.connect(gain);
+    harmonic.connect(harmGain);
     gain.connect(ctx.destination);
-    source.start();
+    harmGain.connect(ctx.destination);
 
-    this.ambientSource = source;
-    this.ambientGain = gain;
-    this.ambientActive = true;
-    return true;
+    osc.start(now);
+    harmonic.start(now);
+    osc.stop(now + 0.3);
+    harmonic.stop(now + 0.16);
   }
 
   public play(effect: SoundEffect) {
@@ -118,111 +94,165 @@ class StudioSoundEngine {
 
     switch (effect) {
       case "tick": {
-        // Throttle rapid hover ticks so they stay crisp, never buzzing
-        if (now - this.lastTickTime < 0.045) return;
+        // Subtle wooden inventory hover click
+        if (now - this.lastTickTime < 0.05) return;
         this.lastTickTime = now;
 
-        const src = ctx.createBufferSource();
-        src.buffer = this.getNoiseBuffer(ctx);
-        const filter = ctx.createBiquadFilter();
-        filter.type = "highpass";
-        filter.frequency.setValueAtTime(3200, now);
+        const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.035, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
-
-        src.connect(filter);
-        filter.connect(gain);
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.018);
+        gain.gain.setValueAtTime(0.025, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+        osc.connect(gain);
         gain.connect(ctx.destination);
-        src.start(now);
-        src.stop(now + 0.02);
+        osc.start(now);
+        osc.stop(now + 0.025);
         break;
       }
 
       case "click": {
-        // Tactile mechanical switch detent
+        // Classic Minecraft stone/wood GUI click detent
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.032);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
-
-        osc.connect(gain);
+        osc.type = "square";
+        osc.frequency.setValueAtTime(290, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.028);
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1400, now);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
+        osc.connect(filter);
+        filter.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.045);
+        osc.stop(now + 0.04);
 
         const snap = ctx.createBufferSource();
         snap.buffer = this.getNoiseBuffer(ctx);
-        const filter = ctx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(2400, now);
-        filter.Q.value = 1.6;
+        const band = ctx.createBiquadFilter();
+        band.type = "bandpass";
+        band.frequency.setValueAtTime(1900, now);
+        band.Q.value = 2;
         const snapGain = ctx.createGain();
-        snapGain.gain.setValueAtTime(0.045, now);
-        snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
-        snap.connect(filter);
-        filter.connect(snapGain);
+        snapGain.gain.setValueAtTime(0.03, now);
+        snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
+        snap.connect(band);
+        band.connect(snapGain);
         snapGain.connect(ctx.destination);
         snap.start(now);
-        snap.stop(now + 0.018);
-        break;
-      }
-
-      case "toggleOn": {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(420, now);
-        osc.frequency.exponentialRampToValueAtTime(680, now + 0.075);
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.12);
-        break;
-      }
-
-      case "toggleOff": {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(260, now + 0.075);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.11);
+        snap.stop(now + 0.016);
         break;
       }
 
       case "pop": {
+        // Iconic item-pickup plop/pop
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.exponentialRampToValueAtTime(760, now + 0.055);
-        gain.gain.setValueAtTime(0.065, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.065);
+        gain.gain.setValueAtTime(0.075, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.09);
+        osc.stop(now + 0.095);
+        break;
+      }
+
+      case "xp": {
+        // Sparkling XP orb chime with slight random pitch jitter
+        const jitter = 0.88 + Math.random() * 0.28;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880 * jitter, now);
+        osc.frequency.exponentialRampToValueAtTime(1320 * jitter, now + 0.09);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+        break;
+      }
+
+      case "mine": {
+        // Crisp soft block crunch + tiny harmonic note
+        const src = ctx.createBufferSource();
+        src.buffer = this.getNoiseBuffer(ctx);
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(820 + Math.random() * 300, now);
+        filter.Q.value = 1.1;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now);
+        src.stop(now + 0.07);
+
+        const osc = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.055);
+        g2.gain.setValueAtTime(0.07, now);
+        g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        osc.connect(g2);
+        g2.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+        break;
+      }
+
+      case "toggleOn": {
+        // Note block chime ascending (daylight)
+        [523.25, 659.25].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.055);
+          gain.gain.setValueAtTime(0.065, now + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.14);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.15);
+        });
+        break;
+      }
+
+      case "toggleOff": {
+        // Soft descending nightfall note block
+        [440, 329.63].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.055);
+          gain.gain.setValueAtTime(0.06, now + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.14);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.15);
+        });
         break;
       }
 
       case "open": {
+        // Wooden chest lid pop
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(280, now);
-        osc.frequency.exponentialRampToValueAtTime(540, now + 0.09);
-        gain.gain.setValueAtTime(0.045, now);
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.09);
+        gain.gain.setValueAtTime(0.05, now);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -232,12 +262,13 @@ class StudioSoundEngine {
       }
 
       case "close": {
+        // Chest lid close
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(480, now);
-        osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
-        gain.gain.setValueAtTime(0.04, now);
+        osc.frequency.setValueAtTime(400, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.085);
+        gain.gain.setValueAtTime(0.045, now);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -247,43 +278,44 @@ class StudioSoundEngine {
       }
 
       case "success": {
-        const notes = [523.25, 659.25, 783.99]; // C5 E5 G5
+        // Classic XP Level-Up arpeggio (C5 E5 G5 B5 C6)
+        const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
         notes.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          const start = now + i * 0.05;
-          osc.type = "sine";
+          const start = now + i * 0.055;
+          osc.type = "triangle";
           osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(0.055, start);
-          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+          gain.gain.setValueAtTime(0.06, start);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.34);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(start);
-          osc.stop(start + 0.26);
+          osc.stop(start + 0.36);
         });
         break;
       }
 
       case "keystroke": {
-        const jitter = 0.92 + Math.random() * 0.16;
+        const jitter = 0.9 + Math.random() * 0.2;
         const src = ctx.createBufferSource();
         src.buffer = this.getNoiseBuffer(ctx);
         const filter = ctx.createBiquadFilter();
         filter.type = "bandpass";
-        filter.frequency.setValueAtTime(1600 * jitter, now);
-        filter.Q.value = 2.0;
+        filter.frequency.setValueAtTime(1500 * jitter, now);
+        filter.Q.value = 1.8;
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0.025, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
         src.connect(filter);
         filter.connect(gain);
         gain.connect(ctx.destination);
         src.start(now);
-        src.stop(now + 0.025);
+        src.stop(now + 0.024);
         break;
       }
     }
   }
 }
 
-export const soundEngine = new StudioSoundEngine();
+export const soundEngine = new MinecraftSoundEngine();

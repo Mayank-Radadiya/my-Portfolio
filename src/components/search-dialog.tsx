@@ -22,6 +22,7 @@ import {
 import { useRouter, usePathname } from "next/navigation";
 import { BLOG_POSTS } from "@/data/blogs";
 import { useSound } from "@/components/sound-provider";
+import { PixelSakura } from "@/components/minecraft/pixel-icons";
 import { cn } from "@/lib/utils";
 
 export type SearchItemType = "page" | "section" | "blog";
@@ -56,7 +57,7 @@ const STATIC_SEARCH_ITEMS: readonly SearchItem[] = [
     href: "/#projects",
     icon: FolderOpen,
   },
-  { name: "About", type: "section", href: "/#about", icon: User },
+  { name: "Skills Inventory", type: "section", href: "/#skills", icon: User },
   {
     name: "Education",
     type: "section",
@@ -73,9 +74,9 @@ const QUICK_BADGES: readonly {
   icon: LucideIcon;
 }[] = [
   { name: "Home", href: "/", icon: Home },
-  { name: "Work", href: "/#work", icon: Briefcase },
-  { name: "Projects", href: "/#projects", icon: FolderOpen },
-  { name: "About", href: "/#about", icon: User },
+  { name: "Quests", href: "/#work", icon: Briefcase },
+  { name: "Worlds", href: "/#projects", icon: FolderOpen },
+  { name: "Skills", href: "/#skills", icon: User },
   { name: "Blogs", href: "/blogs", icon: FileText },
   { name: "Contact", href: "/#contact", icon: Mail },
 ];
@@ -114,7 +115,6 @@ export function SearchDialog({
     if (!isControlled) setInternalOpen(true);
   }, [onOpenChange, isControlled, play]);
 
-  // Dynamic blogs from BLOG_POSTS
   const blogSearchItems: SearchItem[] = useMemo(() => {
     return BLOG_POSTS.map((post) => ({
       name: post.title,
@@ -126,12 +126,10 @@ export function SearchDialog({
     }));
   }, []);
 
-  // All searchable items
   const allSearchItems: SearchItem[] = useMemo(() => {
     return [...STATIC_SEARCH_ITEMS, ...blogSearchItems];
   }, [blogSearchItems]);
 
-  // Filtered items based on query
   const filteredItems: SearchItem[] = useMemo(() => {
     const trimmed = searchQuery.trim().toLowerCase();
     if (!trimmed) return [];
@@ -144,17 +142,14 @@ export function SearchDialog({
     );
   }, [searchQuery, allSearchItems]);
 
-  // Current active list for keyboard navigation
   const currentNavItems = useMemo(() => {
     return searchQuery.trim() ? filteredItems : STATIC_SEARCH_ITEMS;
   }, [searchQuery, filteredItems]);
 
-  // Reset selected index when query changes
   useEffect(() => {
     setSelectedIndex(0);
   }, [searchQuery]);
 
-  // Lock body scroll when dialog is open
   useEffect(() => {
     if (isDialogOpen) {
       const originalOverflow = document.body.style.overflow;
@@ -165,7 +160,6 @@ export function SearchDialog({
     }
   }, [isDialogOpen]);
 
-  // Focus input when dialog opens
   useEffect(() => {
     if (isDialogOpen) {
       const timer = setTimeout(() => {
@@ -175,14 +169,12 @@ export function SearchDialog({
     }
   }, [isDialogOpen]);
 
-  // Keep highlighted item in view
   useEffect(() => {
     if (itemRefs.current[selectedIndex]) {
       itemRefs.current[selectedIndex]?.scrollIntoView({ block: "nearest" });
     }
   }, [selectedIndex]);
 
-  // Navigation handler
   const handleNavigate = useCallback(
     (item: { href: string }) => {
       closeDialog();
@@ -219,10 +211,8 @@ export function SearchDialog({
     [pathname, router, closeDialog],
   );
 
-  // Keyboard shortcut listener (⌘K, Esc, ArrowUp, ArrowDown, Enter)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Toggle modal with ⌘K or Ctrl+K
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (isDialogOpen) {
@@ -284,25 +274,40 @@ export function SearchDialog({
       onClick={closeDialog}
       role="presentation"
     >
-      {/* Backdrop blur overlay */}
       <div
-        className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/55 backdrop-blur-sm transition-opacity"
         aria-hidden="true"
       />
 
-      {/* Modal Dialog Card */}
+      {/* Minecraft Command Block Palette */}
       <div
-        className="relative w-full max-w-xl mx-auto bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150"
+        className="mc-panel relative w-full max-w-xl mx-auto overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label="Command Palette Search"
       >
+        {/* Header Bar */}
+        <div className="flex items-center justify-between px-4 py-2 border-b-2 border-[var(--line)] bg-secondary/60">
+          <span className="inline-flex items-center gap-1.5 font-silkscreen text-[9.5px] uppercase text-sakura-600 dark:text-campfire-300">
+            <PixelSakura className="size-3" />
+            <span>Command Console · /tp</span>
+          </span>
+          <button
+            type="button"
+            onClick={closeDialog}
+            className="mc-btn mc-btn-stone flex size-6 items-center justify-center text-foreground cursor-pointer"
+            aria-label="Close search"
+          >
+            <X size={13} />
+          </button>
+        </div>
+
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 p-4">
+        <div className="flex items-center gap-3 p-3.5 border-b-2 border-[var(--line)]">
           <Search
-            size={20}
-            className="text-neutral-400 dark:text-neutral-500 shrink-0"
+            size={18}
+            className="text-muted-foreground shrink-0"
           />
           <input
             ref={inputRef}
@@ -312,25 +317,17 @@ export function SearchDialog({
               setSearchQuery(e.target.value);
               play("keystroke");
             }}
-            placeholder="Search pages, projects, blog posts..."
-            className="flex-1 bg-transparent text-base sm:text-lg text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 outline-none"
+            placeholder="/search worlds, quests, blogs..."
+            className="flex-1 bg-transparent font-mono text-sm sm:text-base text-foreground placeholder:text-muted-foreground/70 outline-none"
             aria-label="Search query"
           />
-          <button
-            type="button"
-            onClick={closeDialog}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-            aria-label="Close search"
-          >
-            <X size={18} />
-          </button>
         </div>
 
-        {/* Content Area: Filtered Results or Quick Links */}
-        <div className="border-t border-neutral-200 dark:border-neutral-800 p-3 sm:p-4 max-h-80 sm:max-h-96 overflow-y-auto">
+        {/* Results / Quick Links */}
+        <div className="p-3 sm:p-4 max-h-80 sm:max-h-96 overflow-y-auto">
           {searchQuery.trim() ? (
             filteredItems.length > 0 ? (
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 {filteredItems.map((item, index) => {
                   const IconComponent = item.icon;
                   const isSelected = index === selectedIndex;
@@ -344,25 +341,18 @@ export function SearchDialog({
                       onClick={() => handleNavigate(item)}
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={cn(
-                        "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors",
+                        "w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors cursor-pointer",
                         isSelected
-                          ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white"
-                          : "text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60",
+                          ? "mc-hotbar-focus bg-secondary text-foreground"
+                          : "text-muted-foreground hover:bg-secondary/55",
                       )}
                     >
-                      <IconComponent
-                        size={18}
-                        className={
-                          isSelected
-                            ? "text-neutral-700 dark:text-neutral-300 shrink-0"
-                            : "text-neutral-400 dark:text-neutral-500 shrink-0"
-                        }
-                      />
+                      <IconComponent size={16} className="shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <span className="text-sm font-medium block truncate">
+                        <span className="font-pixel text-[15px] font-bold block truncate text-foreground">
                           {item.name}
                         </span>
-                        <span className="text-xs text-neutral-400 dark:text-neutral-500 capitalize block">
+                        <span className="font-silkscreen text-[8px] uppercase text-muted-foreground block">
                           {item.type}
                         </span>
                       </div>
@@ -371,13 +361,12 @@ export function SearchDialog({
                 })}
               </div>
             ) : (
-              <p className="text-sm text-center py-6 text-neutral-500 dark:text-neutral-400">
-                No results found for &ldquo;{searchQuery}&rdquo;
+              <p className="font-silkscreen text-[10px] text-center py-6 text-muted-foreground">
+                No blocks found for &ldquo;{searchQuery}&rdquo;
               </p>
             )
           ) : (
             <div className="space-y-3">
-              {/* Quick Jump Badges */}
               <div className="flex flex-wrap gap-1.5 pb-1">
                 {QUICK_BADGES.map((badge) => {
                   const BadgeIcon = badge.icon;
@@ -386,17 +375,17 @@ export function SearchDialog({
                       key={badge.name}
                       type="button"
                       onClick={() => handleNavigate(badge)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/50 text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors"
+                      className="mc-btn mc-btn-stone inline-flex items-center gap-1.5 px-2.5 py-1 font-silkscreen text-[9px] text-foreground cursor-pointer"
                     >
-                      <BadgeIcon size={12} />
+                      <BadgeIcon size={11} />
                       <span>{badge.name}</span>
                     </button>
                   );
                 })}
               </div>
 
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 pt-1">
-                Quick Links
+              <p className="font-silkscreen text-[9px] uppercase tracking-wider text-muted-foreground pt-1">
+                Waypoints
               </p>
 
               <div className="space-y-1">
@@ -413,21 +402,16 @@ export function SearchDialog({
                       onClick={() => handleNavigate(item)}
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={cn(
-                        "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors",
+                        "w-full flex items-center gap-3 px-3 py-2 text-left transition-colors cursor-pointer",
                         isSelected
-                          ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white"
-                          : "text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60",
+                          ? "mc-hotbar-focus bg-secondary text-foreground"
+                          : "text-muted-foreground hover:bg-secondary/55",
                       )}
                     >
-                      <IconComponent
-                        size={16}
-                        className={
-                          isSelected
-                            ? "text-neutral-700 dark:text-neutral-300 shrink-0"
-                            : "text-neutral-400 dark:text-neutral-500 shrink-0"
-                        }
-                      />
-                      <span className="text-sm font-medium">{item.name}</span>
+                      <IconComponent size={15} className="shrink-0" />
+                      <span className="font-pixel text-[15px] font-semibold">
+                        {item.name}
+                      </span>
                     </button>
                   );
                 })}
@@ -436,27 +420,27 @@ export function SearchDialog({
           )}
         </div>
 
-        {/* Footer with Keyboard Shortcuts */}
-        <div className="flex items-center justify-between px-4 py-2.5 border-t border-neutral-200 dark:border-neutral-800 text-xs text-neutral-500 dark:text-neutral-400 bg-neutral-50/50 dark:bg-neutral-900/50">
+        {/* Footer Hints */}
+        <div className="flex items-center justify-between px-4 py-2 border-t-2 border-[var(--line)] bg-secondary/45 font-silkscreen text-[8.5px] text-muted-foreground">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-mono text-[10px]">
+              <kbd className="px-1.5 py-0.5 bg-card border border-[var(--line-strong)] text-foreground">
                 ↵
               </kbd>
-              to select
+              tp
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-mono text-[10px]">
+              <kbd className="px-1.5 py-0.5 bg-card border border-[var(--line-strong)] text-foreground">
                 ↑↓
               </kbd>
-              to navigate
+              move
             </span>
           </div>
           <span className="inline-flex items-center gap-1">
-            <kbd className="px-1.5 py-0.5 rounded bg-neutral-200/70 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-mono text-[10px]">
+            <kbd className="px-1.5 py-0.5 bg-card border border-[var(--line-strong)] text-foreground">
               esc
             </kbd>
-            to close
+            close
           </span>
         </div>
       </div>

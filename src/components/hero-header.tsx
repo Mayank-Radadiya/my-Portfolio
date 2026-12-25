@@ -7,15 +7,34 @@ import {
   FileText,
   Mail,
   Send,
-  Search,
   Github,
+  ArrowUpRight,
 } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { Icons } from "@/components/icons";
 import { HeroBanner } from "@/components/hero-banner";
+import { AvatarShowcase } from "@/components/minecraft/avatar-showcase";
+import { HeroTitle } from "@/components/minecraft/hero-title";
 import { useSound } from "@/components/sound-provider";
+import { useMinecraft } from "@/components/minecraft/minecraft-provider";
 import { SearchDialog } from "@/components/search-dialog";
+import {
+  PixelHeart,
+  PixelSearch,
+  PixelSun,
+  PixelMoon,
+  PixelTypeIcon,
+} from "@/components/minecraft/pixel-icons";
 import { cn } from "@/lib/utils";
+
+const SPLASH_TEXTS = [
+  "Hover my name! ♪",
+  "Built in Cherry Grove!",
+  "100% TypeScript!",
+  "Zero creepers in prod!",
+  "Runs on coffee & redstone!",
+  "Press ⌘K to teleport!",
+] as const;
 
 function InlinePill({
   children,
@@ -28,7 +47,7 @@ function InlinePill({
   return (
     <span
       onMouseEnter={() => play("tick")}
-      className="relative z-0 mx-0.5 inline-flex items-center gap-1 rounded-md border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-100/80 dark:bg-neutral-900/80 px-1.5 py-[1px] text-[13px] font-semibold text-foreground align-baseline transition-colors hover:border-neutral-500 dark:hover:border-neutral-500 cursor-default"
+      className="relative z-0 mx-0.5 inline-flex items-center gap-1.5 border border-[var(--line-strong)]/55 bg-secondary/75 px-1.5 py-[1px] text-[12px] font-medium leading-[1.35] text-foreground align-middle -translate-y-[1px] transition-all duration-150 hover:-translate-y-[2px] hover:border-sakura-400/80 dark:hover:border-campfire-400/80 hover:bg-secondary cursor-default"
     >
       {icon}
       <span>{children}</span>
@@ -42,18 +61,18 @@ export interface HeroHeaderProps {
 
 export function HeroHeader({ className = "" }: HeroHeaderProps) {
   const { play } = useSound();
+  const { level, addXp } = useMinecraft();
   const [mounted, setMounted] = useState(false);
   const [timeShort, setTimeShort] = useState("10:15pm");
   const [istHour, setIstHour] = useState(14);
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [avatarAlt, setAvatarAlt] = useState(false);
-  const [avatarKey, setAvatarKey] = useState(0);
-  const [imageError, setImageError] = useState(false);
+  const [splashIdx, setSplashIdx] = useState(0);
   const popoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
+    setSplashIdx(Math.floor(Math.random() * SPLASH_TEXTS.length));
     const updateClock = () => {
       const now = new Date();
       setTimeShort(
@@ -108,9 +127,7 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
       : 24 - istHour + 9;
 
   const handleAvatarSwap = () => {
-    play("pop");
-    setAvatarAlt((p) => !p);
-    setAvatarKey((k) => k + 1);
+    setSplashIdx((i) => (i + 1) % SPLASH_TEXTS.length);
   };
 
   const scrollToContact = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -124,314 +141,276 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
 
   return (
     <header id="hero" className={cn("relative pt-4 space-y-5", className)}>
-      {/* Feathered Animated Pixel Horizon Banner */}
+      {/* Campfire Video Banner in Beveled Cherry Grove Frame */}
       <HeroBanner />
 
-      {/* Overlapping Circular Avatar + Caveat Annotation + Availability Dot */}
-      <div className="relative z-40 -mt-14 flex items-end gap-3 px-1">
-        <div className="relative shrink-0">
-          {/* Playful handwritten callout — desktop sits left of avatar, mobile sits right */}
-          <div className="pointer-events-none hidden lg:flex items-center gap-1 absolute -left-[104px] top-6 font-hand text-[15px] text-muted-foreground -rotate-6 select-none whitespace-nowrap">
-            <span>psst, click me!</span>
-            <svg
-              viewBox="0 0 28 16"
-              className="w-6 h-4 text-muted-foreground/70"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            >
-              <path d="M2 10 C10 2, 18 4, 25 11" />
-              <path d="M21 6 L26 11 L20 12" />
-            </svg>
-          </div>
+      {/* Square Interactive Portrait Avatar + Status Dot + Hearts HUD */}
+      <div className="relative z-40 -mt-14 flex items-end justify-between gap-3 px-2">
+        <div className="flex items-end gap-3">
+          <AvatarShowcase onSwap={handleAvatarSwap}>
+            {/* Pulsing Call-Hours Status Orb + Player Stats Popover */}
+            <div ref={popoverRef} className="absolute -bottom-1.5 -right-1.5 z-50">
+              <button
+                type="button"
+                onClick={() => {
+                  play(popoverOpen ? "close" : "open");
+                  setPopoverOpen((p) => !p);
+                }}
+                aria-expanded={popoverOpen}
+                aria-label="Show player stats and call hours"
+                className="relative flex size-[24px] items-center justify-center border-2 border-[var(--line-strong)] bg-card shadow-[0_2px_6px_rgba(0,0,0,0.28)] cursor-pointer transition-transform hover:scale-110"
+              >
+                <span
+                  className={cn(
+                    "absolute inset-0.5 animate-ping opacity-40",
+                    inCallHours ? "bg-emeraldmc-400" : "bg-rose-500",
+                  )}
+                />
+                <span
+                  className={cn(
+                    "relative size-2.5",
+                    inCallHours ? "bg-emeraldmc-400" : "bg-rose-500",
+                  )}
+                />
+              </button>
 
-          <button
-            type="button"
-            onClick={handleAvatarSwap}
-            onMouseEnter={() => play("tick")}
-            aria-label="Switch avatar style"
-            className="group relative block size-[82px] overflow-hidden rounded-full border-[3px] border-background bg-neutral-100 dark:bg-neutral-800 shadow-sm cursor-pointer active:scale-95 transition-transform"
-          >
-            {!imageError ? (
-              <img
-                key={avatarKey}
-                src={PORTFOLIO_DATA.identity.avatarUrl}
-                alt={PORTFOLIO_DATA.identity.name}
-                onError={() => setImageError(true)}
-                className={cn(
-                  "size-full object-cover avatar-swap-in transition-all duration-300",
-                  avatarAlt && "grayscale contrast-125 scale-110",
-                )}
-              />
-            ) : (
-              <span className="flex size-full items-center justify-center text-xl font-bold">
-                {PORTFOLIO_DATA.identity.initials}
-              </span>
-            )}
-          </button>
-
-          {/* Pulsing Call-Hours Status Dot + Popover (high z-index so inline pills NEVER poke through) */}
-          <div ref={popoverRef} className="absolute -bottom-0.5 right-0.5 z-50">
-            <button
-              type="button"
-              onClick={() => {
-                play(popoverOpen ? "close" : "open");
-                setPopoverOpen((p) => !p);
-              }}
-              aria-expanded={popoverOpen}
-              aria-label="Show GitHub activity and call hours"
-              className="relative flex size-[22px] items-center justify-center rounded-full border-2 border-background bg-card shadow-sm cursor-pointer transition-transform hover:scale-110"
-            >
-              <span
-                className={cn(
-                  "absolute inset-0 rounded-full animate-ping opacity-35",
-                  inCallHours ? "bg-emerald-500" : "bg-rose-500",
-                )}
-              />
-              <span
-                className={cn(
-                  "relative size-2.5 rounded-full",
-                  inCallHours ? "bg-emerald-500" : "bg-rose-500",
-                )}
-              />
-            </button>
-
-            <AnimatePresence>
-              {popoverOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 4, scale: 0.96 }}
-                  transition={{ duration: 0.18 }}
-                  role="region"
-                  aria-label="GitHub activity and call availability"
-                  className="fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto top-auto sm:bottom-full mt-2 sm:mt-0 sm:mb-3 z-[80] w-auto sm:w-[276px] rounded-2xl border border-border bg-popover p-4 shadow-2xl"
-                >
-                  <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-2">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                      <Github className="size-3.5" />
-                      GitHub
-                    </span>
-                    <span className="font-mono text-[10px]">@{PORTFOLIO_DATA.githubUsername}</span>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 pb-3 border-b border-border">
-                    <div>
-                      <p className="text-base font-bold leading-none text-foreground">900+</p>
-                      <p className="text-[10px] text-muted-foreground mt-1">Commits</p>
-                    </div>
-                    <div>
-                      <p className="text-base font-bold leading-none text-foreground">8+</p>
-                      <p className="text-[10px] text-muted-foreground mt-1">Shipped</p>
-                    </div>
-                    <div>
-                      <p className="text-base font-bold leading-none text-foreground">15+</p>
-                      <p className="text-[10px] text-muted-foreground mt-1">Stack</p>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 space-y-2.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                        <span
-                          className={cn(
-                            "size-2 rounded-full",
-                            inCallHours ? "bg-emerald-500" : "bg-rose-500",
-                          )}
-                        />
-                        Bengaluru, India
+              <AnimatePresence>
+                {popoverOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                    transition={{ duration: 0.16 }}
+                    role="region"
+                    aria-label="GitHub activity and call availability"
+                    className="fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto top-auto sm:bottom-full mt-2 sm:mt-0 sm:mb-3 z-[80] w-auto sm:w-[290px] mc-tooltip p-4 text-white"
+                  >
+                    <div className="flex items-center justify-between text-[11px] mb-2.5">
+                      <span className="inline-flex items-center gap-1.5 font-silkscreen text-[10px] text-campfire-300">
+                        <Github className="size-3.5" />
+                        Player Stats
                       </span>
-                      <span className="font-mono text-[10px] text-muted-foreground" suppressHydrationWarning>
-                        {mounted ? timeShort : "10:15pm"}
+                      <span className="font-silkscreen text-[9px] text-emeraldmc-300">
+                        Lv. {level}
                       </span>
                     </div>
 
-                    <div>
-                      <p className="text-xs font-semibold text-foreground">
-                        {inCallHours
-                          ? "Available for calls now"
-                          : `Free for calls in ~${hoursUntil}h`}
-                      </p>
-                      <p className="text-[10.5px] text-muted-foreground">
-                        Calls from 9am to 8pm IST daily.
-                      </p>
-                    </div>
-
-                    {/* 24-hour visual call slot timeline */}
-                    <div className="space-y-1">
-                      <div
-                        className="grid gap-[2px] h-3 items-end"
-                        style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}
-                      >
-                        {Array.from({ length: 24 }).map((_, h) => {
-                          const open = h >= 9 && h < 20;
-                          const now = h === istHour;
-                          return (
-                            <span
-                              key={h}
-                              className={cn(
-                                "rounded-[2px]",
-                                now
-                                  ? "h-full bg-foreground"
-                                  : open
-                                    ? "h-2 bg-emerald-500"
-                                    : "h-2 bg-muted",
-                              )}
-                            />
-                          );
-                        })}
+                    <div className="grid grid-cols-3 gap-2 pb-3 border-b border-white/15">
+                      <div>
+                        <p className="font-pixel text-lg font-bold leading-none text-emeraldmc-300">900+</p>
+                        <p className="font-silkscreen text-[8px] text-white/60 mt-1">Commits</p>
                       </div>
-                      <div className="flex justify-between font-mono text-[9px] text-muted-foreground">
-                        <span>12am</span>
-                        <span>noon</span>
-                        <span>11pm</span>
+                      <div>
+                        <p className="font-pixel text-lg font-bold leading-none text-sakura-200">8+</p>
+                        <p className="font-silkscreen text-[8px] text-white/60 mt-1">Worlds</p>
+                      </div>
+                      <div>
+                        <p className="font-pixel text-lg font-bold leading-none text-cyan-300">15+</p>
+                        <p className="font-silkscreen text-[8px] text-white/60 mt-1">Tools</p>
                       </div>
                     </div>
 
-                    <div className="flex gap-2 pt-1">
-                      <a
-                        href={`mailto:${PORTFOLIO_DATA.contact.email}`}
-                        onClick={() => play("click")}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-secondary/70 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors"
-                      >
-                        <Mail className="size-3" />
-                        Say hi
-                      </a>
-                      <a
-                        href="#contact"
-                        onClick={(e) => {
-                          setPopoverOpen(false);
-                          scrollToContact(e);
-                        }}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-secondary/70 py-1.5 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors"
-                      >
-                        <Calendar className="size-3" />
-                        Book a call
-                      </a>
+                    <div className="pt-3 space-y-2.5">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-white">
+                          <span
+                            className={cn(
+                              "size-2",
+                              inCallHours ? "bg-emeraldmc-400" : "bg-rose-400",
+                            )}
+                          />
+                          Bengaluru, IN
+                        </span>
+                        <span className="font-mono text-[10px] text-campfire-300" suppressHydrationWarning>
+                          {mounted ? timeShort : "10:15pm"}
+                        </span>
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-semibold text-white">
+                          {inCallHours
+                            ? "Spawn active · Open for calls"
+                            : `Resting · Free in ~${hoursUntil}h`}
+                        </p>
+                        <p className="text-[10.5px] text-white/60">
+                          Daylight calls: 9am – 8pm IST
+                        </p>
+                      </div>
+
+                      {/* 24-hour pixel daylight cycle bar */}
+                      <div className="space-y-1">
+                        <div
+                          className="grid gap-[2px] h-3 items-end"
+                          style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}
+                        >
+                          {Array.from({ length: 24 }).map((_, h) => {
+                            const open = h >= 9 && h < 20;
+                            const now = h === istHour;
+                            return (
+                              <span
+                                key={h}
+                                className={cn(
+                                  now
+                                    ? "h-full bg-campfire-300"
+                                    : open
+                                      ? "h-2 bg-emeraldmc-400"
+                                      : "h-2 bg-white/15",
+                                )}
+                              />
+                            );
+                          })}
+                        </div>
+                        <div className="flex justify-between items-center font-silkscreen text-[7.5px] text-white/55">
+                          <span className="inline-flex items-center gap-0.5"><PixelMoon className="size-2.5" /> 12a</span>
+                          <span className="inline-flex items-center gap-0.5"><PixelSun className="size-2.5" /> 12p</span>
+                          <span>11p</span>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-2 pt-1">
+                        <a
+                          href={`mailto:${PORTFOLIO_DATA.contact.email}`}
+                          onClick={() => play("click")}
+                          className="mc-btn mc-btn-stone flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 font-silkscreen text-[9px] text-foreground"
+                        >
+                          <Mail className="size-3" />
+                          Say hi
+                        </a>
+                        <a
+                          href="#contact"
+                          onClick={(e) => {
+                            setPopoverOpen(false);
+                            scrollToContact(e);
+                          }}
+                          className="mc-btn mc-btn-emerald flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 font-silkscreen text-[9px]"
+                        >
+                          <Calendar className="size-3" />
+                          Book call
+                        </a>
+                      </div>
                     </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </AvatarShowcase>
+
+          {/* Mobile note */}
+          <span className="lg:hidden pointer-events-none font-hand text-[14px] text-sakura-600 dark:text-sakura-200 pb-6 -rotate-2 select-none">
+            ← tap me!
+          </span>
         </div>
 
-        {/* Mobile Caveat note to the right of avatar */}
-        <span className="lg:hidden pointer-events-none font-hand text-[14px] text-muted-foreground pb-3 -rotate-2 select-none">
-          ← psst, click me!
-        </span>
-      </div>
-
-      {/* Headline with hand-drawn SVG underline + waving hand */}
-      <div className="space-y-1 pt-1">
-        <h1 className="text-[40px] sm:text-[48px] font-bold tracking-[-0.025em] leading-[1.12] text-foreground">
-          <span className="inline-flex flex-wrap items-center gap-x-2.5">
-            <span>Hi, I&apos;m</span>
-            <span className="relative inline-block">
-              Mayank
-              <svg
-                viewBox="0 0 180 14"
-                className="underline-draw absolute -bottom-1 left-0 w-full h-3 overflow-visible"
-                fill="none"
-                aria-hidden="true"
+        {/* Classic Interactive Minecraft Hearts Row (Desktop right side aligned with portrait frame) */}
+        <div className="hidden sm:flex flex-col items-end gap-1 pb-5">
+          <div className="flex items-center gap-1" title="HP: Full & Building — tap a heart!">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <motion.button
+                key={i}
+                type="button"
+                whileHover={{ y: -3, scale: 1.2 }}
+                whileTap={{ scale: 0.85 }}
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  play("pop");
+                  addXp(1, rect.left + rect.width / 2, rect.top, "heart");
+                }}
+                aria-label={`Heart ${i + 1} — click for +1 XP`}
+                className="cursor-pointer focus:outline-none"
               >
-                <path
-                  d="M2 10 C45 3, 128 2, 178 9"
-                  stroke="#10b981"
-                  strokeWidth="4.2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-            <span
-              className="animate-wave-hand animate-wave-hover inline-block select-none"
-              aria-hidden="true"
-            >
-              ✌️
-            </span>
+                <PixelHeart className="size-3.5" filled />
+              </motion.button>
+            ))}
+          </div>
+          <span className="font-silkscreen text-[9px] text-emeraldmc-600 dark:text-emeraldmc-300 tabular-nums">
+            Lv. {level} Builder
           </span>
-          <span className="block text-muted-foreground/75 font-semibold mt-0.5">
-            A full-stack developer.
-          </span>
-        </h1>
+        </div>
       </div>
 
-      {/* Editorial Bio with Crisp Inline Dashed Pills */}
-      <p className="relative z-10 text-[15px] sm:text-[15.5px] leading-[1.9] text-muted-foreground">
-        I build fast, reliable products in whatever shape the problem needs:{" "}
-        <InlinePill
-          icon={
-            <span className="size-3 rounded-[2px] bg-[#3178c6] text-[7px] font-bold text-white flex items-center justify-center">
-              TS
-            </span>
-          }
+      {/* Interactive Note-Block Title, Splash Text & Cycling Role Subtitle */}
+      <HeroTitle
+        splashText={SPLASH_TEXTS[splashIdx]}
+        onSplashClick={() => setSplashIdx((i) => (i + 1) % SPLASH_TEXTS.length)}
+      />
+
+      {/* Editorial Bio with Refined Inline Tech Pills */}
+      <p className="relative z-10 text-[15px] leading-[1.82] text-muted-foreground max-w-[60ch]">
+        I craft fast, reliable web worlds using{" "}
+        <InlinePill icon={<PixelTypeIcon type="ts" />}>TypeScript</InlinePill>,{" "}
+        <InlinePill icon={<PixelTypeIcon type="next" />}>Next.js</InlinePill>,{" "}
+        <InlinePill icon={<PixelTypeIcon type="node" />}>Node.js</InlinePill>, and{" "}
+        <InlinePill icon={<PixelTypeIcon type="pg" />}>PostgreSQL</InlinePill>.
+        Lately that means visual AI workflow automation in{" "}
+        <a
+          href="#projects"
+          onMouseEnter={() => play("tick")}
+          onClick={(e) => {
+            play("click");
+            const el = document.getElementById("projects");
+            if (el) {
+              e.preventDefault();
+              el.scrollIntoView({ behavior: "smooth" });
+            }
+          }}
+          className="font-semibold text-foreground underline decoration-sakura-400/75 dark:decoration-campfire-400/75 decoration-2 underline-offset-[4px] hover:text-sakura-600 dark:hover:text-campfire-300 transition-colors"
         >
-          TypeScript
-        </InlinePill>
-        ,{" "}
-        <InlinePill
-          icon={
-            <span className="size-3 rounded-full bg-neutral-900 dark:bg-white text-[7px] font-bold text-white dark:text-neutral-900 flex items-center justify-center">
-              N
-            </span>
-          }
+          FlowX
+        </a>{" "}
+        and real-time cloud coding in{" "}
+        <a
+          href="#projects"
+          onMouseEnter={() => play("tick")}
+          onClick={(e) => {
+            play("click");
+            const el = document.getElementById("projects");
+            if (el) {
+              e.preventDefault();
+              el.scrollIntoView({ behavior: "smooth" });
+            }
+          }}
+          className="font-semibold text-foreground underline decoration-emeraldmc-500/75 dark:decoration-emeraldmc-400/75 decoration-2 underline-offset-[4px] hover:text-emeraldmc-600 dark:hover:text-emeraldmc-300 transition-colors"
         >
-          Next.js
-        </InlinePill>
-        ,{" "}
-        <InlinePill
-          icon={<span className="size-2.5 rounded-full bg-[#68a063]" />}
-        >
-          Node.js
-        </InlinePill>
-        , and{" "}
-        <InlinePill
-          icon={<span className="size-2.5 rounded-[2px] bg-[#336791]" />}
-        >
-          PostgreSQL
-        </InlinePill>
-        . Lately that means visual AI workflow automation in{" "}
-        <strong className="font-semibold text-foreground">FlowX</strong> and
-        real-time cloud coding in{" "}
-        <strong className="font-semibold text-foreground">CodeHub</strong>. I
-        care most about{" "}
+          CodeHub
+        </a>
+        . I care most about{" "}
         <strong className="font-semibold text-foreground">performance</strong>,{" "}
-        <strong className="font-semibold text-foreground">clean UI</strong>, and
-        the{" "}
+        <strong className="font-semibold text-foreground">pixel-clean UI</strong>,
+        and the{" "}
         <strong className="font-semibold text-foreground">
           person using it
         </strong>
         .
       </p>
 
-      {/* Action Buttons Row */}
-      <div className="flex flex-wrap items-center gap-2.5 pt-1">
+      {/* Refined Action Buttons Row */}
+      <div className="flex flex-wrap items-center gap-2.5 pt-1.5">
         <a
           href={PORTFOLIO_DATA.identity.resumeUrl || "#"}
           target="_blank"
           rel="noopener noreferrer"
           onMouseEnter={() => play("tick")}
           onClick={() => play("click")}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 text-[13px] font-medium text-background border border-foreground transition-all hover:opacity-90 tactile-btn"
+          className="group mc-btn mc-btn-emerald inline-flex items-center gap-2 px-4 py-2 font-pixel text-[14.5px] font-semibold tracking-[0.01em] hover:-translate-y-[1px]"
         >
-          <FileText className="size-3.5" />
+          <FileText className="size-3.5 transition-transform duration-150 group-hover:-rotate-6" />
           <span>Resume / CV</span>
+          <ArrowUpRight className="size-3.5 opacity-80 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </a>
         <a
           href="#contact"
           onMouseEnter={() => play("tick")}
           onClick={scrollToContact}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-card px-3 py-1.5 text-[13px] font-medium text-foreground border border-border transition-all hover:bg-secondary tactile-btn"
+          className="group mc-btn mc-btn-sakura inline-flex items-center gap-2 px-4 py-2 font-pixel text-[14.5px] font-semibold tracking-[0.01em] hover:-translate-y-[1px]"
         >
-          <Send className="size-3.5" />
+          <Send className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           <span>Get in touch</span>
         </a>
       </div>
 
-      {/* Monochrome Social Icons + ⌘K Trigger */}
-      <div className="flex items-center justify-between pt-2">
-        <div className="flex items-center gap-3 text-muted-foreground">
+      {/* Unified Minimal Social Row + ⌘K Trigger */}
+      <div className="flex items-center justify-between pt-2.5 border-t border-dashed border-[var(--line)]/70">
+        <div className="flex items-center gap-1.5">
           {[
             { label: "X", href: PORTFOLIO_DATA.contact.socials.x.url, Icon: Icons.x },
             {
@@ -459,9 +438,9 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
               onClick={() => play("click")}
               aria-label={label}
               title={label}
-              className="hover:text-foreground transition-colors"
+              className="mc-nav-icon-btn flex size-9 items-center justify-center text-muted-foreground hover:text-foreground hover:-translate-y-[1px]"
             >
-              <Icon className="size-[18px]" />
+              <Icon className="size-4" />
             </a>
           ))}
         </div>
@@ -473,12 +452,14 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
             play("open");
             setSearchOpen(true);
           }}
-          aria-label="Open command menu"
-          className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all tactile-btn cursor-pointer"
+          aria-label="Open command menu (⌘K)"
+          className="mc-nav-icon-btn inline-flex items-center gap-2 h-9 px-3 text-muted-foreground hover:text-foreground hover:-translate-y-[1px] cursor-pointer"
         >
-          <Search className="size-3 sm:hidden" />
-          <span>⌘</span>
-          <span>K</span>
+          <PixelSearch className="size-3.5" />
+          <span className="hidden sm:inline font-pixel text-[13px]">Search</span>
+          <kbd className="font-mono text-[10px] px-1.5 py-[1px] bg-secondary/90 border border-[var(--line)] text-foreground/80">
+            ⌘K
+          </kbd>
         </button>
       </div>
 

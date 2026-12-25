@@ -12,6 +12,7 @@ import { soundEngine, type SoundEffect } from "@/lib/sound-engine";
 interface SoundContextValue {
   enabled: boolean;
   play: (effect: SoundEffect) => void;
+  playNote: (step?: number) => void;
   toggle: () => void;
   setEnabled: (value: boolean) => void;
 }
@@ -21,6 +22,7 @@ const STORAGE_KEY = "precision-studio-sound";
 const SoundContext = createContext<SoundContextValue>({
   enabled: true,
   play: () => {},
+  playNote: () => {},
   toggle: () => {},
   setEnabled: () => {},
 });
@@ -70,6 +72,14 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     [enabled],
   );
 
+  const playNote = useCallback(
+    (step = 0) => {
+      if (!enabled) return;
+      soundEngine.playNote(step);
+    },
+    [enabled],
+  );
+
   const toggle = useCallback(() => {
     const next = !enabled;
     setEnabled(next);
@@ -78,7 +88,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
   }, [enabled, setEnabled]);
 
   return (
-    <SoundContext.Provider value={{ enabled, play, toggle, setEnabled }}>
+    <SoundContext.Provider value={{ enabled, play, playNote, toggle, setEnabled }}>
       {children}
     </SoundContext.Provider>
   );

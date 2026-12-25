@@ -12,90 +12,120 @@ body {
 }
 
 body {
-  background-color: #ffffff;
-  color: #171717;
+  background-color: #fdf5f6;
+  color: #2c1b20;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 206, 224, 0.52) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 35% at 15% 45%, rgba(255, 224, 235, 0.35) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 35% at 88% 72%, rgba(201, 240, 206, 0.28) 0%, transparent 65%);
+  background-attachment: fixed;
 }
 
 .dark body {
-  background-color: #100e0e;
-  color: #f5f5f5;
+  background-color: #111218;
+  color: #f5efe6;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% 0%, rgba(72, 179, 158, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 40% at 82% 22%, rgba(235, 117, 165, 0.12) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 35% at 18% 85%, rgba(246, 166, 63, 0.08) 0%, transparent 65%);
+  background-attachment: fixed;
 }
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 9%;
+    --background: 352 56% 98%;
+    --foreground: 342 24% 14%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 9%;
+    --card: 348 100% 99%;
+    --card-foreground: 342 24% 14%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
+    --popover: 348 100% 99%;
+    --popover-foreground: 342 24% 14%;
 
-    --primary: 0 0% 9%;
+    --primary: 118 42% 38%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 96.5%;
-    --secondary-foreground: 0 0% 9%;
+    --secondary: 348 39% 93%;
+    --secondary-foreground: 342 24% 16%;
 
-    --muted: 0 0% 96.5%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 348 34% 93%;
+    --muted-foreground: 344 13% 38%;
 
-    --accent: 199 89% 48%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 338 78% 68%;
+    --accent-foreground: 342 24% 14%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 74% 52%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
-    --ring: 0 0% 9%;
+    --border: 348 27% 82%;
+    --input: 348 24% 78%;
+    --ring: 118 42% 38%;
 
-    --surface: #ffffff;
-    --surface-subtle: #fafafa;
-    --surface-raised: #f5f5f5;
-    --line: #e5e5e5;
-    --line-strong: #d4d4d4;
-    --line-joint: #bdbdbd;
+    --surface: #fdf5f6;
+    --surface-card: #fffbfc;
+    --surface-slot: #f2e4e7;
+    --surface-slot-hover: #f9edf0;
+    --line: #dec3c8;
+    --line-strong: #9f727b;
+    --line-ink: #5d3d44;
+    --bevel-light: rgba(255, 255, 255, 0.92);
+    --bevel-dark: rgba(112, 66, 76, 0.22);
+    --slot-shadow-top: rgba(102, 58, 68, 0.24);
+    --slot-shadow-bottom: rgba(255, 255, 255, 0.9);
+    --sakura-text: #b43366;
+    --sakura-accent: #ec78a4;
+    --grass-accent: #4c9a3f;
+    --ember-accent: #d97719;
+    --aurora-accent: #2c9b86;
 
-    --radius: 0.625rem;
+    --radius: 0.125rem;
   }
 
   .dark {
-    --background: 0 7% 6%;
-    --foreground: 0 0% 96%;
+    --background: 232 17% 8%;
+    --foreground: 35 42% 93%;
 
-    --card: 0 5% 8%;
-    --card-foreground: 0 0% 96%;
+    --card: 234 16% 12%;
+    --card-foreground: 35 42% 93%;
 
-    --popover: 0 5% 9%;
-    --popover-foreground: 0 0% 96%;
+    --popover: 234 20% 10%;
+    --popover-foreground: 35 42% 93%;
 
-    --primary: 0 0% 96%;
-    --primary-foreground: 0 7% 6%;
+    --primary: 138 45% 48%;
+    --primary-foreground: 145 55% 8%;
 
-    --secondary: 0 4% 12%;
-    --secondary-foreground: 0 0% 96%;
+    --secondary: 234 15% 17%;
+    --secondary-foreground: 35 40% 92%;
 
-    --muted: 0 4% 12%;
-    --muted-foreground: 0 0% 60%;
+    --muted: 234 14% 16%;
+    --muted-foreground: 251 12% 66%;
 
-    --accent: 199 89% 56%;
-    --accent-foreground: 0 7% 6%;
+    --accent: 339 81% 77%;
+    --accent-foreground: 232 17% 8%;
 
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 0 0% 96%;
+    --destructive: 0 65% 45%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 0 4% 16%;
-    --input: 0 4% 16%;
-    --ring: 0 0% 83%;
+    --border: 232 16% 24%;
+    --input: 232 15% 26%;
+    --ring: 138 45% 48%;
 
-    --surface: #100e0e;
-    --surface-subtle: #151313;
-    --surface-raised: #1a1818;
-    --line: #262323;
-    --line-strong: #363232;
-    --line-joint: #4a4545;
+    --surface: #111218;
+    --surface-card: #191a23;
+    --surface-slot: #12131b;
+    --surface-slot-hover: #212331;
+    --line: #2d3042;
+    --line-strong: #4d516e;
+    --line-ink: #08090e;
+    --bevel-light: rgba(255, 255, 255, 0.1);
+    --bevel-dark: rgba(0, 0, 0, 0.56);
+    --slot-shadow-top: rgba(0, 0, 0, 0.65);
+    --slot-shadow-bottom: rgba(255, 255, 255, 0.09);
+    --sakura-text: #ffb9d2;
+    --sakura-accent: #f497b8;
+    --grass-accent: #55d172;
+    --ember-accent: #f6a63f;
+    --aurora-accent: #53d8b8;
   }
 }
 
@@ -108,67 +138,274 @@ body {
   }
 }
 
+/* ─── Pixel-art crisp rendering ─── */
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ─── Subtle pixel dot-grid texture for cards/background ─── */
+.mc-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(162, 112, 124, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(162, 112, 124, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.dark .mc-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(145, 160, 210, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(145, 160, 210, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ─── Authentic Minecraft Beveled Panel ─── */
+.mc-panel {
+  position: relative;
+  background-color: var(--surface-card);
+  border: 2px solid var(--line-strong);
+  box-shadow:
+    inset 2px 2px 0 0 var(--bevel-light),
+    inset -2px -2px 0 0 var(--bevel-dark),
+    0 3px 0 0 var(--bevel-dark);
+}
+
+/* ─── Recessed Minecraft Inventory Slot ─── */
+.mc-slot {
+  background-color: var(--surface-slot);
+  border: 2px solid var(--line);
+  box-shadow:
+    inset 2px 2px 0 0 var(--slot-shadow-top),
+    inset -2px -2px 0 0 var(--slot-shadow-bottom);
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.mc-slot:hover {
+  background-color: var(--surface-slot-hover);
+  border-color: var(--sakura-accent);
+}
+
+.dark .mc-slot:hover {
+  border-color: var(--ember-accent);
+}
+
+/* ─── Tactile Minecraft GUI Button ─── */
+.mc-btn {
+  position: relative;
+  border: 2px solid var(--line-ink);
+  box-shadow:
+    inset 2px 2px 0 0 var(--bevel-light),
+    inset -2px -2px 0 0 var(--bevel-dark),
+    0 2px 0 0 rgba(0, 0, 0, 0.24);
+  transition: transform 80ms steps(2), filter 120ms ease, box-shadow 80ms ease;
+}
+
+.mc-btn:hover {
+  filter: brightness(1.04);
+}
+
+.mc-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 0 var(--bevel-dark),
+    inset -1px -1px 0 0 var(--bevel-light),
+    0 0 0 0 transparent;
+}
+
+.mc-btn-emerald {
+  background-color: #489c3f;
+  color: #ffffff;
+  border-color: #1f471a;
+  box-shadow:
+    inset 2px 2px 0 0 #7ee072,
+    inset -2px -2px 0 0 #296122,
+    0 2px 0 0 rgba(20, 46, 17, 0.45);
+}
+.dark .mc-btn-emerald {
+  background-color: #3da85c;
+  color: #09180d;
+  border-color: #164023;
+  box-shadow:
+    inset 2px 2px 0 0 #7ee69c,
+    inset -2px -2px 0 0 #226636,
+    0 2px 0 0 rgba(0, 0, 0, 0.55);
+}
+
+.mc-btn-sakura {
+  background-color: #ffe8f0;
+  color: #542237;
+  border-color: #9e5c76;
+  box-shadow:
+    inset 2px 2px 0 0 #ffffff,
+    inset -2px -2px 0 0 #ebb6c9,
+    0 2px 0 0 rgba(102, 46, 68, 0.28);
+}
+.dark .mc-btn-sakura {
+  background-color: #2b2131;
+  color: #ffd6e6;
+  border-color: #6b435c;
+  box-shadow:
+    inset 2px 2px 0 0 rgba(255, 194, 219, 0.22),
+    inset -2px -2px 0 0 rgba(0, 0, 0, 0.48),
+    0 2px 0 0 rgba(0, 0, 0, 0.55);
+}
+
+.mc-btn-stone {
+  background-color: #f4e8ea;
+  color: #3c272d;
+  border-color: #8f6b74;
+  box-shadow:
+    inset 2px 2px 0 0 #ffffff,
+    inset -2px -2px 0 0 #d4bac0,
+    0 2px 0 0 rgba(70, 42, 50, 0.24);
+}
+.dark .mc-btn-stone {
+  background-color: #242636;
+  color: #f2ece3;
+  border-color: #4b4f6b;
+  box-shadow:
+    inset 2px 2px 0 0 rgba(255, 255, 255, 0.14),
+    inset -2px -2px 0 0 rgba(0, 0, 0, 0.5),
+    0 2px 0 0 rgba(0, 0, 0, 0.55);
+}
+
+/* ─── Authentic Minecraft Item Hover Tooltip ─── */
+.mc-tooltip {
+  background-color: rgba(16, 0, 16, 0.94);
+  border: 2px solid #100010;
+  outline: 2px solid #2b0f6e;
+  outline-offset: -4px;
+  box-shadow:
+    inset 0 0 0 2px #5000ff2e,
+    0 6px 18px rgba(0, 0, 0, 0.42);
+  color: #f5f5f5;
+}
+
+/* ─── Hotbar active/hover frame ─── */
+.mc-hotbar-focus {
+  box-shadow:
+    inset 0 0 0 2px #f497b8,
+    0 0 0 1px #5c273b;
+}
+.dark .mc-hotbar-focus {
+  box-shadow:
+    inset 0 0 0 2px #f6a63f,
+    0 0 0 1px #0d0e14;
+}
+
+/* ─── Refined Minimal Navbar Surface ─── */
+.mc-navbar-surface {
+  background-color: rgba(253, 245, 246, 0.78);
+  border-bottom: 1px solid rgba(182, 134, 146, 0.28);
+}
+.mc-navbar-surface[data-scrolled="true"] {
+  background-color: rgba(253, 245, 246, 0.92);
+  border-bottom-color: rgba(166, 114, 128, 0.36);
+  box-shadow: 0 4px 20px rgba(102, 46, 68, 0.06);
+}
+.dark .mc-navbar-surface {
+  background-color: rgba(17, 18, 24, 0.76);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.dark .mc-navbar-surface[data-scrolled="true"] {
+  background-color: rgba(17, 18, 24, 0.9);
+  border-bottom-color: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+}
+
+.mc-nav-icon-btn {
+  border: 1px solid rgba(182, 134, 146, 0.35);
+  background-color: rgba(255, 255, 255, 0.55);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+.mc-nav-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-color: rgba(218, 77, 132, 0.48);
+}
+.dark .mc-nav-icon-btn {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.035);
+}
+.dark .mc-nav-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.085);
+  border-color: rgba(246, 166, 63, 0.42);
+}
+
+/* ─── Pixel Step XP Bar ─── */
+.mc-xp-track {
+  background-color: #23202a;
+  border: 2px solid #0e0c12;
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent,
+    transparent calc(10% - 1px),
+    rgba(0, 0, 0, 0.35) calc(10% - 1px),
+    rgba(0, 0, 0, 0.35) 10%
+  );
+}
+
+.mc-xp-fill {
+  background: linear-gradient(180deg, #9ef768 0%, #55c93a 55%, #328c25 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: width 320ms steps(8);
+}
+
 /* ─── Scrollbar ─── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(150, 100, 115, 0.06);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.14);
-  border-radius: 9999px;
+  background: rgba(212, 118, 152, 0.45);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(110, 120, 165, 0.5);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.14) transparent;
+  scrollbar-color: rgba(212, 118, 152, 0.45) transparent;
 }
 .dark * {
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-color: rgba(110, 120, 165, 0.5) transparent;
 }
 
-/* ─── Blueprint dashed lines & joint dots ─── */
+/* ─── Pixel Frame Banner Edges ─── */
+.banner-frame {
+  border: 3px solid var(--line-strong);
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.25),
+    0 5px 0 0 var(--bevel-dark);
+}
+
+/* ─── Blueprint/Seam Rail Helpers (Minecraft timber rail compatibility) ─── */
 .bp-vline {
   border-color: var(--line);
 }
-
 .bp-hline {
-  border-top: 1px dashed var(--line);
+  border-top: 2px dashed var(--line);
 }
-
 .bp-joint {
   position: absolute;
-  width: 5px;
-  height: 5px;
-  background: var(--line-joint);
-  border-radius: 1px;
+  width: 8px;
+  height: 8px;
+  background: var(--sakura-accent);
+  border: 2px solid var(--line-strong);
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 5;
 }
-
-/* ─── Feathered Hero Banner Vignette ─── */
-.banner-feather {
-  mask-image:
-    radial-gradient(ellipse 96% 90% at 50% 50%, #000 58%, transparent 100%);
-  -webkit-mask-image:
-    radial-gradient(ellipse 96% 90% at 50% 50%, #000 58%, transparent 100%);
-}
-
-/* ─── Tactile 3D-lite button border ─── */
-.tactile-btn {
-  box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.08);
-}
-.dark .tactile-btn {
-  box-shadow: 0 2px 0 0 rgba(255, 255, 255, 0.06);
-}
-.tactile-btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 0px 0 0 rgba(0, 0, 0, 0.05);
+.dark .bp-joint {
+  background: var(--ember-accent);
+  border-color: var(--line-strong);
 }
 
 /* ─── Circular View Transition theme wipe ─── */
@@ -187,18 +424,20 @@ body {
 /* ─── Avatar mask swap animation ─── */
 @keyframes avatar-mask-scale {
   from {
-    clip-path: circle(0% at 50% 50%);
+    transform: scale(0.86);
+    opacity: 0.4;
   }
   to {
-    clip-path: circle(75% at 50% 50%);
+    transform: scale(1);
+    opacity: 1;
   }
 }
 
 .avatar-swap-in {
-  animation: avatar-mask-scale 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: avatar-mask-scale 0.28s steps(6) forwards;
 }
 
-/* ─── Hand-drawn SVG underline draw ─── */
+/* ─── Pixel underline draw ─── */
 @keyframes svg-stroke-draw {
   from {
     stroke-dashoffset: 180;
@@ -211,10 +450,10 @@ body {
 .underline-draw path {
   stroke-dasharray: 180;
   stroke-dashoffset: 180;
-  animation: svg-stroke-draw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+  animation: svg-stroke-draw 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
 }
 
-/* ─── Subtle wave for hand doodle ─── */
+/* ─── Subtle wave ─── */
 @keyframes wave-hand {
   0%, 100% {
     transform: rotate(0deg);
@@ -237,45 +476,143 @@ body {
   transform-origin: 70% 80%;
   animation: wave-hand 2.2s ease-in-out 0.6s 1;
 }
-
 .group:hover .animate-wave-hover,
 .animate-wave-hover:hover {
   transform-origin: 70% 80%;
   animation: wave-hand 0.9s ease-in-out 1;
 }
 
-/* ─── Bottom frosted blur edge ─── */
+/* ─── Bottom frosted fade edge ─── */
 .bottom-blur-vignette {
   background: linear-gradient(
     to top,
-    rgba(255, 255, 255, 0.85) 0%,
+    rgba(253, 245, 246, 0.72) 0%,
     transparent 100%
   );
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   mask-image: linear-gradient(to top, black 0%, transparent 100%);
   -webkit-mask-image: linear-gradient(to top, black 0%, transparent 100%);
 }
 .dark .bottom-blur-vignette {
   background: linear-gradient(
     to top,
-    rgba(16, 14, 14, 0.85) 0%,
+    rgba(17, 18, 24, 0.82) 0%,
     transparent 100%
   );
 }
 
-/* ─── Equalizer bar animation ─── */
-@keyframes studio-eq {
+/* ─── Hero Video Creative Overlay Animations ─── */
+@keyframes mc-ember-rise {
+  0% {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-135px) translateX(var(--ember-drift, 14px)) scale(0.45);
+    opacity: 0;
+  }
+}
+
+@keyframes mc-video-petal {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  85% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(var(--petal-drift, 64px), 175px, 0) rotate(160deg);
+    opacity: 0;
+  }
+}
+
+@keyframes mc-firefly-pulse {
   0%, 100% {
-    transform: scaleY(0.45);
+    opacity: 0.22;
+    transform: translate(0, 0) scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate(var(--fly-x, 8px), var(--fly-y, -6px)) scale(1.25);
+  }
+}
+
+@keyframes mc-campfire-glow {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes mc-eq-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
   }
   50% {
     transform: scaleY(1);
   }
 }
-.studio-eq-bar {
-  transform-origin: bottom center;
-  animation: studio-eq 1.15s ease-in-out infinite;
+
+@keyframes mc-bee-cruise {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(22px, -8px);
+  }
+  50% {
+    transform: translate(42px, 2px);
+  }
+  75% {
+    transform: translate(20px, 8px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes mc-sunbeam-sweep {
+  0%, 100% {
+    opacity: 0.14;
+    transform: translateX(-8%) rotate(18deg);
+  }
+  50% {
+    opacity: 0.28;
+    transform: translateX(6%) rotate(18deg);
+  }
+}
+
+@keyframes mc-enchant-glint {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.group\/avatar:hover .mc-enchant-sweep {
+  animation: mc-enchant-glint 0.78s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
 /* ─── Reduced motion ─── */

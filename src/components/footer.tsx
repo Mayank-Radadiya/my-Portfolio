@@ -5,6 +5,8 @@ import { Github, Linkedin, Mail, Coffee } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { useSound } from "@/components/sound-provider";
 import { HalftoneGlobe } from "@/components/halftone-globe";
+import { MiniBlocks } from "@/components/minecraft/mini-blocks";
+import { PixelHeart, PixelSakura } from "@/components/minecraft/pixel-icons";
 import { BlueprintDivider, BlurReveal } from "@/components/blueprint-frame";
 import { cn } from "@/lib/utils";
 
@@ -16,17 +18,18 @@ export function Footer({ className }: FooterProps) {
   const { play } = useSound();
 
   return (
-    <footer className={cn("relative space-y-10 pt-2", className)}>
-      {/* Minimalist Quote Box */}
+    <footer className={cn("relative space-y-9 pt-2", className)}>
+      {/* Campfire Sign Quote Box */}
       <BlurReveal>
         <div className="space-y-2.5">
-          <p className="text-xs font-medium text-muted-foreground">
-            What drives me?
+          <p className="inline-flex items-center gap-1.5 font-silkscreen text-[10px] uppercase tracking-wider text-sakura-600 dark:text-campfire-300">
+            <PixelSakura className="size-3" />
+            <span>Spawn Sign</span>
           </p>
-          <blockquote className="relative overflow-hidden rounded-xl border border-border bg-card px-5 py-5">
+          <blockquote className="mc-panel relative overflow-hidden px-5 py-5">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 -top-2 font-serif text-7xl leading-none text-muted-foreground/10 select-none"
+              className="pointer-events-none absolute left-3 -top-2 font-pixel text-7xl leading-none text-sakura-300/35 dark:text-campfire-400/15 select-none"
             >
               “
             </span>
@@ -38,9 +41,14 @@ export function Footer({ className }: FooterProps) {
         </div>
       </BlurReveal>
 
+      {/* Interactive Mini Biome Block Strip */}
+      <BlurReveal delay={0.05}>
+        <MiniBlocks />
+      </BlurReveal>
+
       <BlueprintDivider />
 
-      {/* Centered Book a Call pill + Contact Row */}
+      {/* Centered Book a Call + Contact Row */}
       <div className="space-y-8">
         <div className="flex justify-center">
           <a
@@ -54,12 +62,12 @@ export function Footer({ className }: FooterProps) {
                 el.scrollIntoView({ behavior: "smooth" });
               }
             }}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-[13px] font-medium text-foreground shadow-sm hover:border-foreground/30 transition-all tactile-btn"
+            className="mc-btn mc-btn-sakura inline-flex items-center gap-2.5 px-4 py-2 font-silkscreen text-[10.5px]"
           >
             <img
               src={PORTFOLIO_DATA.identity.avatarUrl}
               alt={PORTFOLIO_DATA.identity.name}
-              className="size-5 rounded-full object-cover"
+              className="size-5 object-cover border border-black/40 pixel-art"
             />
             <span>Book a call</span>
           </a>
@@ -67,20 +75,20 @@ export function Footer({ className }: FooterProps) {
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
           <div className="text-center sm:text-left space-y-1.5">
-            <p className="text-[13.5px] font-medium text-foreground">
+            <p className="font-pixel text-[16px] font-semibold text-foreground">
               Open to engineering roles, freelance projects &amp; collaborations
             </p>
             <a
               href={`mailto:${PORTFOLIO_DATA.contact.email}`}
               onClick={() => play("click")}
-              className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex items-center gap-1.5 font-mono text-[12.5px] text-muted-foreground hover:text-foreground transition-colors"
             >
               <Mail className="size-3.5" />
               <span>{PORTFOLIO_DATA.contact.email}</span>
             </a>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {[
               {
                 label: "GitHub",
@@ -106,7 +114,7 @@ export function Footer({ className }: FooterProps) {
                 onMouseEnter={() => play("tick")}
                 onClick={() => play("click")}
                 aria-label={label}
-                className="flex size-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all tactile-btn"
+                className="mc-slot flex size-10 items-center justify-center text-muted-foreground hover:text-foreground transition-transform hover:-translate-y-0.5"
               >
                 <Icon className="size-4" />
               </a>
@@ -117,44 +125,33 @@ export function Footer({ className }: FooterProps) {
 
       <BlueprintDivider />
 
-      {/* Bottom meta bar */}
+      {/* Bottom Meta Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p className="text-xs text-muted-foreground">
-          © 2026 Crafted with <span className="text-rose-500">♥</span> by{" "}
-          {PORTFOLIO_DATA.identity.name}
+        <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span>© 2026 Crafted with</span>
+          <PixelHeart className="size-3.5 inline-block" />
+          <span>by {PORTFOLIO_DATA.identity.name}</span>
         </p>
 
         <a
           href={`mailto:${PORTFOLIO_DATA.contact.email}?subject=Coffee%20chat`}
           onMouseEnter={() => play("tick")}
           onClick={() => play("click")}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground hover:border-foreground/30 transition-all tactile-btn"
+          className="mc-btn mc-btn-stone inline-flex items-center gap-2 px-3.5 py-1.5 font-silkscreen text-[9.5px] text-foreground"
         >
-          <Coffee className="size-3.5 text-amber-500" />
+          <Coffee className="size-3.5 text-campfire-500 dark:text-campfire-300" />
           <span>Say hi over coffee</span>
         </a>
       </div>
 
-      {/* Rising Halftone Rotating Earth Globe + Visitor Pill */}
+      {/* Rising Voxel Cherry Blossom Earth Globe + Spawn Pill */}
       <div className="relative -mx-4 sm:-mx-5 overflow-hidden pt-2">
         <HalftoneGlobe />
-        <div className="absolute inset-x-0 bottom-14 flex justify-center px-4">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-neutral-900/80 px-4 py-2 text-xs text-white backdrop-blur-md shadow-xl">
-            <span className="font-mono text-white/80">Say hi from</span>
-            <span className="flex -space-x-1.5">
-              <span className="flex size-6 items-center justify-center rounded-full bg-rose-400 text-[11px] ring-2 ring-neutral-900">
-                😄
-              </span>
-              <span className="flex size-6 items-center justify-center rounded-full bg-amber-300 text-[11px] ring-2 ring-neutral-900">
-                🙂
-              </span>
-              <span className="flex size-6 items-center justify-center rounded-full bg-violet-400 text-[11px] ring-2 ring-neutral-900">
-                😊
-              </span>
-            </span>
-            <span className="font-mono font-semibold text-white">
-              Bengaluru, IN
-            </span>
+        <div className="absolute inset-x-0 bottom-12 z-30 flex justify-center px-4">
+          <div className="mc-tooltip inline-flex items-center gap-2.5 px-4 py-2 font-silkscreen text-[9.5px] text-white">
+            <span className="text-white/75">Spawn:</span>
+            <PixelSakura className="size-3.5" />
+            <span className="text-campfire-300">Bengaluru, IN</span>
           </div>
         </div>
       </div>

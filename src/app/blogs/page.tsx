@@ -4,6 +4,7 @@ import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { BLOG_POSTS, getAllBlogTags } from "@/data/blogs";
+import { PixelSakura } from "@/components/minecraft/pixel-icons";
 import { cn } from "@/lib/utils";
 
 export default function BlogsPage() {
@@ -39,60 +40,61 @@ export default function BlogsPage() {
   };
 
   return (
-    <main className="max-w-3xl mx-auto px-6 pt-32 pb-32 relative z-10">
+    <main className="max-w-[660px] mx-auto px-4 sm:px-5 pt-28 pb-28 relative">
       {/* Header Section */}
-      <div className="text-center space-y-4 mb-12">
-        <h1 className="text-5xl font-bold tracking-tight font-heading text-neutral-900 dark:text-white">
+      <div className="text-center space-y-3 mb-10">
+        <p className="inline-flex items-center gap-1.5 font-silkscreen text-[10px] uppercase tracking-wider text-sakura-600 dark:text-campfire-300">
+          <PixelSakura className="size-3.5" />
+          <span>Enchanted Tomes</span>
+        </p>
+        <h1 className="font-pixel text-5xl font-bold tracking-tight text-foreground">
           Blogs
         </h1>
-        <p className="text-lg text-neutral-600 dark:text-neutral-400">
-          Thoughts, tutorials, and insights on engineering, and programming.
+        <p className="text-sm sm:text-base text-muted-foreground">
+          Thoughts, tutorials, and insights on engineering and programming.
         </p>
-        <div className="h-px w-full max-w-sm mx-auto mt-8 bg-neutral-200 dark:bg-neutral-800" />
+        <div className="border-t-2 border-dashed border-[var(--line)] w-full max-w-xs mx-auto mt-6" />
       </div>
 
       {/* In-Page Search Input */}
-      <div className="mb-10">
+      <div className="mb-8">
         <div className="relative">
           <Search
-            size={18}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+            size={16}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
           />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search articles by title, tag, or keyword..."
-            className="w-full pl-11 pr-10 py-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/60 text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-400 dark:focus:ring-neutral-600 transition-all shadow-xs"
+            className="mc-slot w-full pl-10 pr-10 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-sakura-400 dark:focus:border-campfire-400"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               aria-label="Clear search"
             >
-              <X size={16} />
+              <X size={15} />
             </button>
           )}
         </div>
       </div>
 
       {/* Popular Tags Section */}
-      <div className="mb-12">
-        <h2 className="text-xl font-bold mb-6 font-heading text-neutral-900 dark:text-white">
+      <div className="mb-10">
+        <h2 className="font-pixel text-xl font-bold mb-4 text-foreground">
           Popular Tags
         </h2>
         <div className="flex flex-wrap gap-2">
-          {/* All Tag */}
           <button
             type="button"
             onClick={() => setSelectedTag(null)}
             className={cn(
-              "px-3 py-1.5 text-xs font-medium rounded-full border transition-all cursor-pointer",
-              selectedTag === null
-                ? "bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-black dark:border-white shadow-xs"
-                : "bg-white border-neutral-200 text-neutral-600 hover:bg-neutral-50 dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800",
+              "mc-btn px-2.5 py-1 font-silkscreen text-[9px] cursor-pointer",
+              selectedTag === null ? "mc-btn-emerald" : "mc-btn-stone text-foreground",
             )}
           >
             All ({BLOG_POSTS.length})
@@ -106,10 +108,8 @@ export default function BlogsPage() {
                 type="button"
                 onClick={() => setSelectedTag(isSelected ? null : tag.name)}
                 className={cn(
-                  "px-3 py-1.5 text-xs font-medium rounded-full border transition-all cursor-pointer capitalize",
-                  isSelected
-                    ? "bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-black dark:border-white shadow-xs"
-                    : "bg-white border-neutral-200 text-neutral-600 hover:bg-neutral-50 dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800",
+                  "mc-btn px-2.5 py-1 font-silkscreen text-[9px] cursor-pointer capitalize",
+                  isSelected ? "mc-btn-sakura" : "mc-btn-stone text-foreground",
                 )}
               >
                 {tag.name} ({tag.count})
@@ -120,8 +120,8 @@ export default function BlogsPage() {
       </div>
 
       {/* Latest Posts / Results Section */}
-      <div className="mb-16">
-        <h2 className="text-xl font-bold mb-8 flex flex-wrap items-end gap-2 font-heading text-neutral-900 dark:text-white">
+      <div className="mb-12">
+        <h2 className="font-pixel text-2xl font-bold mb-6 flex flex-wrap items-end gap-2 text-foreground">
           {searchQuery ? (
             <span>
               Search results for &ldquo;{searchQuery}&rdquo;
@@ -132,35 +132,33 @@ export default function BlogsPage() {
           ) : (
             <span>Latest Posts</span>
           )}{" "}
-          <span className="text-sm font-normal text-neutral-500">
-            ({filteredPosts.length} post
-            {filteredPosts.length !== 1 ? "s" : ""})
+          <span className="font-silkscreen text-[10px] text-muted-foreground pb-0.5">
+            ({filteredPosts.length})
           </span>
         </h2>
 
         {filteredPosts.length === 0 ? (
-          <div className="text-center py-16 space-y-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30">
-            <p className="text-neutral-500">
+          <div className="mc-panel text-center py-14 space-y-4">
+            <p className="text-muted-foreground text-sm">
               No posts found matching your search criteria.
             </p>
             <button
               type="button"
               onClick={handleResetFilters}
-              className="px-4 py-2 text-xs font-medium rounded-full bg-neutral-900 text-white dark:bg-white dark:text-black hover:opacity-90 transition-opacity cursor-pointer"
+              className="mc-btn mc-btn-emerald px-4 py-2 font-silkscreen text-[10px] cursor-pointer"
             >
               Clear filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {filteredPosts.map((post) => (
               <Link
                 href={`/blogs/${post.slug}`}
                 key={post.id}
-                className="group block space-y-3"
+                className="mc-panel group block p-2.5 space-y-3 transition-transform duration-200 hover:-translate-y-1"
               >
-                {/* Image Card */}
-                <div className="aspect-video rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900">
+                <div className="aspect-video overflow-hidden border-2 border-[var(--line-strong)] bg-secondary">
                   <img
                     src={post.image}
                     alt={post.title}
@@ -169,28 +167,26 @@ export default function BlogsPage() {
                   />
                 </div>
 
-                {/* Content */}
-                <div className="space-y-2">
-                  {/* Tags */}
+                <div className="space-y-2 px-1 pb-1">
                   <div className="flex flex-wrap gap-1.5">
                     {post.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 capitalize"
+                        className="px-1.5 py-0.5 border border-[var(--line)] bg-secondary/75 font-silkscreen text-[8px] text-foreground/85 capitalize"
                       >
                         {tag}
                       </span>
                     ))}
                   </div>
 
-                  <h3 className="font-bold text-lg leading-tight group-hover:underline decoration-2 underline-offset-4 text-neutral-900 dark:text-neutral-100 font-heading">
+                  <h3 className="font-pixel font-bold text-[19px] leading-tight group-hover:text-sakura-600 dark:group-hover:text-campfire-300 text-foreground">
                     {post.title}
                   </h3>
-                  <p className="text-sm line-clamp-2 text-neutral-600 dark:text-neutral-400">
+                  <p className="text-xs line-clamp-2 text-muted-foreground">
                     {post.description}
                   </p>
 
-                  <div className="flex items-center gap-2 text-xs text-neutral-500 pt-1">
+                  <div className="flex items-center gap-2 font-mono text-[10.5px] text-muted-foreground pt-1 border-t border-dashed border-[var(--line)]">
                     <span>{post.readTime}</span>
                     <span>•</span>
                     <span>
