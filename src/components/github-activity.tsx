@@ -1,220 +1,194 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { useTheme } from "next-themes";
-import { GitHubCalendar } from "react-github-calendar";
-import { Github, ExternalLink } from "lucide-react";
-import { PORTFOLIO_DATA, StatItem } from "@/data/portfolio";
+import React, { useEffect, useState } from "react";
+import { Github, ArrowUpRight } from "lucide-react";
+import { PORTFOLIO_DATA } from "@/data/portfolio";
+import { useSound } from "@/components/sound-provider";
+import { SectionTitle, BlurReveal } from "@/components/blueprint-frame";
 import { cn } from "@/lib/utils";
+
+interface ContributionDay {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function getDotColor(count: number, level: number): string {
+  if (count === 0) return "bg-neutral-100 dark:bg-neutral-800/80 text-transparent";
+  if (level === 1) return "bg-blue-100 dark:bg-blue-950/90 text-blue-700 dark:text-blue-300";
+  if (level === 2) return "bg-blue-200 dark:bg-blue-900 text-blue-900 dark:text-blue-200";
+  if (level === 3) return "bg-blue-400 dark:bg-blue-600 text-white";
+  return "bg-blue-600 dark:bg-blue-500 text-white";
+}
 
 export interface GitHubActivityProps {
   className?: string;
   username?: string;
-  stats?: readonly StatItem[];
-  blockSize?: number;
   id?: string;
-}
-
-interface DiscordActivity {
-  name: string;
-  application_id?: string;
-  details?: string;
-  state?: string;
-  timestamps?: { start?: number };
-}
-
-interface LanyardResponse {
-  data?: {
-    activities?: DiscordActivity[];
-  };
-}
-
-const EMERALD_THEME = {
-  light: ["#ebedf0", "#a7f3d0", "#6ee7b7", "#10b981", "#047857"],
-  dark: ["#18181b", "#064e3b", "#047857", "#10b981", "#34d399"],
-};
-
-function formatElapsedTime(startTimestamp?: number): string {
-  if (!startTimestamp) return "0m";
-  const elapsed = Math.max(0, Date.now() - startTimestamp);
-  const minutes = Math.floor(elapsed / 60000);
-  const seconds = Math.floor((elapsed % 60000) / 1000);
-
-  if (minutes < 60) return `${minutes}m ${seconds}s`;
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  return `${hours}h ${remainingMinutes}m`;
 }
 
 export function GitHubActivity({
   className,
   username = PORTFOLIO_DATA.githubUsername,
-  stats = PORTFOLIO_DATA.stats,
-  blockSize = 11,
-  id = "github-activity",
+  id = "open-source",
 }: GitHubActivityProps) {
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  const [calculatedTotal, setCalculatedTotal] = useState<number | null>(null);
-  const [discordActivity, setDiscordActivity] = useState<DiscordActivity | null>(null);
+  const { play } = useSound();
+  const [days, setDays] = useState<ContributionDay[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<ContributionDay | null>(null);
 
-  const commitsFallback =
-    stats.find((s) => s.label.toLowerCase().includes("commits"))?.value ?? "900+";
-
-  const displayTotal =
-    calculatedTotal !== null ? calculatedTotal.toLocaleString() : commitsFallback;
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Optional live Discord status poll (Lanyard)
   useEffect(() => {
     let active = true;
-    const fetchStatus = async () => {
+    const load = async () => {
       try {
-        const res = await fetch("https://api.lanyard.rest/v1/users/1212050219538325516");
-        if (!res.ok) return;
-        const data: LanyardResponse = await res.json();
-        if (!active) return;
-        const activities = data.data?.activities || [];
-        const vscode = activities.find(
-          (act) =>
-            act.name === "Visual Studio Code" ||
-            act.application_id === "383226320970055681",
+        const res = await fetch(
+          `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
         );
-        setDiscordActivity(vscode || null);
+        if (!res.ok) throw new Error("fetch failed");
+        const json = await res.json();
+        if (!active || !Array.isArray(json.contributions)) return;
+        const list: ContributionDay[] = json.contributions.slice(-182); // 26 crisp weeks fit 640px
+        setDays(list);
+        const yearSum =
+          typeof json.total?.lastYear === "number"
+            ? json.total.lastYear
+            : json.contributions.reduce(
+                (acc: number, d: ContributionDay) => acc + (d.count || 0),
+                0,
+              );
+        setTotal(yearSum);
       } catch {
-        // Silently ignore network or CORS issues
+        // Fallback deterministic sample pattern if API is unreachable
+        const fallback: ContributionDay[] = Array.from({ length: 182 }, (_, i) => {
+          const seed = (i * 37 + 13) % 19;
+          const count = seed < 5 ? 0 : seed < 9 ? 2 : seed < 13 ? 5 : seed < 17 ? 11 : 18;
+          const level: 0 | 1 | 2 | 3 | 4 =
+            count === 0 ? 0 : count < 4 ? 1 : count < 8 ? 2 : count < 14 ? 3 : 4;
+          return { date: `Day ${i + 1}`, count, level };
+        });
+        if (active) {
+          setDays(fallback);
+          setTotal(900);
+        }
       }
     };
-
-    fetchStatus();
-    const interval = setInterval(fetchStatus, 15000);
+    load();
     return () => {
       active = false;
-      clearInterval(interval);
     };
-  }, []);
+  }, [username]);
 
-  const handleTransformData = useCallback(
-    (data: Array<{ date: string; count: number; level: 0 | 1 | 2 | 3 | 4 }>) => {
-      const sum = data.reduce((acc, curr) => acc + curr.count, 0);
-      if (sum > 0) {
-        setTimeout(() => setCalculatedTotal(sum), 0);
-      }
-      return data;
-    },
-    [],
-  );
-
-  const colorScheme: "light" | "dark" =
-    mounted && resolvedTheme === "light" ? "light" : "dark";
+  // Group into 7-day vertical columns
+  const weeks: ContributionDay[][] = [];
+  for (let i = 0; i < days.length; i += 7) {
+    weeks.push(days.slice(i, i + 7));
+  }
 
   return (
-    <section id={id} className={cn("space-y-3", className)} aria-labelledby="github-activity-heading">
-      <p
-        className="text-sm font-medium text-neutral-500 uppercase tracking-wider ml-1"
-        aria-label="Featured Section"
-      >
-        Featured
-      </p>
-
-      <article
-        className={cn(
-          "rounded-2xl p-6 md:p-10 border shadow-2xl backdrop-blur-md transition-colors",
-          "bg-white/40 border-neutral-200 hover:border-neutral-300",
-          "dark:bg-neutral-900/40 dark:border-neutral-800 dark:hover:border-neutral-700",
-        )}
-        aria-label="GitHub Activity Card"
-      >
-        {/* Header Section */}
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-6">
-          <div className="space-y-1">
-            <h2
-              id="github-activity-heading"
-              className="text-4xl font-bold text-neutral-900 dark:text-white tracking-tight"
-            >
-              GitHub Activity
-            </h2>
-            <p className="text-neutral-600 dark:text-neutral-400 text-lg">
-              Total:{" "}
-              <span
-                className="text-emerald-400 font-mono font-semibold"
-                aria-label="Total GitHub Contributions"
-              >
-                {displayTotal}
-              </span>{" "}
-              contributions
-            </p>
-          </div>
-
-          <div className="flex flex-col items-start md:items-end gap-3">
-            {/* Live VSCode Discord status if active */}
-            {discordActivity && (
-              <div
-                className="text-left md:text-right border-l-2 md:border-l-0 md:border-r-2 border-emerald-500/50 px-3 md:px-0 md:pr-3"
-                aria-label="VSCode Discord Activity"
-              >
-                <p className="text-sm font-medium flex items-center md:justify-end gap-2 mb-0.5 text-neutral-800 dark:text-neutral-200">
-                  Currently coding in{" "}
-                  <span className="text-neutral-900 dark:text-white font-semibold">VS Code</span>
-                  <span
-                    className="inline-block w-2 h-2 bg-emerald-500 rounded-full animate-pulse"
-                    aria-label="Active coding status"
-                  />
-                </p>
-                <p className="text-neutral-500 text-xs leading-relaxed">
-                  {formatElapsedTime(discordActivity.timestamps?.start)} elapsed •{" "}
-                  <span className="text-neutral-700 dark:text-neutral-300 italic">
-                    {discordActivity.details || "Editing files"}
-                  </span>
-                </p>
-              </div>
-            )}
-
+    <section id={id} className={cn("space-y-5", className)}>
+      <BlurReveal>
+        <SectionTitle
+          eyebrow="Open Source"
+          title="GitHub Activity"
+          right={
             <a
               href={`https://github.com/${username}`}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(
-                "inline-flex items-center gap-2 text-xs font-mono font-medium px-3.5 py-1.5 rounded-full border transition-all shrink-0",
-                "bg-neutral-100 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800",
-                "text-neutral-600 dark:text-neutral-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/30",
-              )}
+              onMouseEnter={() => play("tick")}
+              onClick={() => play("click")}
+              className="group inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
-              <Github size={14} />
+              <Github className="size-3.5" />
               <span>@{username}</span>
-              <ExternalLink size={12} />
+              <ArrowUpRight className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
-          </div>
-        </header>
+          }
+        />
+      </BlurReveal>
 
-        {/* GitHub Calendar Container */}
-        <div className="flex justify-center items-center overflow-hidden w-full pt-4">
-          <div className="overflow-x-auto w-full flex justify-center custom-scrollbar pb-2">
-            {!mounted ? (
-              <div className="h-[140px] flex items-center justify-center text-sm text-neutral-500">
-                <div className="animate-pulse flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span>Loading contributions...</span>
-                </div>
+      <BlurReveal delay={0.05}>
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[13px] font-medium text-foreground">
+              <span className="font-bold tabular-nums">
+                {total !== null ? total.toLocaleString() : "900+"}
+              </span>{" "}
+              <span className="text-muted-foreground font-normal">
+                contributions in the past year
+              </span>
+            </p>
+            <p className="h-4 font-mono text-[10.5px] text-muted-foreground tabular-nums">
+              {hovered
+                ? `${hovered.count} commits · ${hovered.date}`
+                : "Hover any circle"}
+            </p>
+          </div>
+
+          {/* Month labels */}
+          <div className="overflow-x-auto pb-1">
+            <div className="min-w-[520px] space-y-2">
+              <div className="grid grid-cols-6 text-[10px] text-muted-foreground px-1">
+                {MONTHS.slice(6).map((m) => (
+                  <span key={m}>{m}</span>
+                ))}
               </div>
-            ) : (
-              <GitHubCalendar
-                username={username}
-                colorScheme={colorScheme}
-                theme={EMERALD_THEME}
-                blockSize={blockSize}
-                blockMargin={4}
-                fontSize={12}
-                transformData={handleTransformData}
-                aria-label="GitHub Contribution Calendar"
-              />
-            )}
+
+              {/* Circular Numbered Heatmap Dots */}
+              <div className="flex gap-[5px]">
+                {weeks.length > 0
+                  ? weeks.map((week, wi) => (
+                      <div key={wi} className="flex flex-col gap-[5px]">
+                        {week.map((day, di) => (
+                          <span
+                            key={`${wi}-${di}`}
+                            onMouseEnter={() => {
+                              setHovered(day);
+                              if (day.count > 0) play("tick");
+                            }}
+                            onMouseLeave={() => setHovered(null)}
+                            title={`${day.count} contributions on ${day.date}`}
+                            className={cn(
+                              "flex size-[16px] items-center justify-center rounded-full font-mono text-[7px] font-semibold transition-transform duration-150 hover:scale-125 cursor-default select-none",
+                              getDotColor(day.count, day.level),
+                            )}
+                          >
+                            {day.count > 0 ? (day.count > 99 ? "99" : day.count) : ""}
+                          </span>
+                        ))}
+                      </div>
+                    ))
+                  : Array.from({ length: 26 }).map((_, wi) => (
+                      <div key={wi} className="flex flex-col gap-[5px]">
+                        {Array.from({ length: 7 }).map((__, di) => (
+                          <span
+                            key={di}
+                            className="size-[16px] rounded-full bg-secondary animate-pulse"
+                          />
+                        ))}
+                      </div>
+                    ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Legend */}
+          <div className="flex items-center justify-between pt-2 border-t border-border/70 text-[10.5px] text-muted-foreground">
+            <div className="flex items-center gap-1.5">
+              <span>Less</span>
+              <span className="size-2.5 rounded-full bg-neutral-100 dark:bg-neutral-800" />
+              <span className="size-2.5 rounded-full bg-blue-100 dark:bg-blue-950" />
+              <span className="size-2.5 rounded-full bg-blue-200 dark:bg-blue-900" />
+              <span className="size-2.5 rounded-full bg-blue-400 dark:bg-blue-600" />
+              <span className="size-2.5 rounded-full bg-blue-600 dark:bg-blue-500" />
+              <span>More</span>
+            </div>
+            <span className="font-mono text-[10px]">Last 26 weeks</span>
           </div>
         </div>
-      </article>
+      </BlurReveal>
     </section>
   );
 }

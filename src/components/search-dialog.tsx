@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 import { BLOG_POSTS } from "@/data/blogs";
+import { useSound } from "@/components/sound-provider";
 import { cn } from "@/lib/utils";
 
 export type SearchItemType = "page" | "section" | "blog";
@@ -91,6 +92,7 @@ export function SearchDialog({
 
   const router = useRouter();
   const pathname = usePathname();
+  const { play } = useSound();
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -98,17 +100,19 @@ export function SearchDialog({
   const isDialogOpen = isControlled ? Boolean(open ?? isOpen) : internalOpen;
 
   const closeDialog = useCallback(() => {
+    play("close");
     if (onOpenChange) onOpenChange(false);
     if (onClose) onClose();
     if (!isControlled) setInternalOpen(false);
     setSearchQuery("");
     setSelectedIndex(0);
-  }, [onOpenChange, onClose, isControlled]);
+  }, [onOpenChange, onClose, isControlled, play]);
 
   const openDialog = useCallback(() => {
+    play("open");
     if (onOpenChange) onOpenChange(true);
     if (!isControlled) setInternalOpen(true);
-  }, [onOpenChange, isControlled]);
+  }, [onOpenChange, isControlled, play]);
 
   // Dynamic blogs from BLOG_POSTS
   const blogSearchItems: SearchItem[] = useMemo(() => {
@@ -304,7 +308,10 @@ export function SearchDialog({
             ref={inputRef}
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              play("keystroke");
+            }}
             placeholder="Search pages, projects, blog posts..."
             className="flex-1 bg-transparent text-base sm:text-lg text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 outline-none"
             aria-label="Search query"

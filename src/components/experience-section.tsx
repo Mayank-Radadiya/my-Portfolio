@@ -1,8 +1,11 @@
 "use client";
 
-import React from "react";
-import { ChevronRight, Calendar, Briefcase } from "lucide-react";
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Briefcase, ChevronDown } from "lucide-react";
 import { PORTFOLIO_DATA, ExperienceItem } from "@/data/portfolio";
+import { useSound } from "@/components/sound-provider";
+import { SectionTitle, BlurReveal } from "@/components/blueprint-frame";
 import { cn } from "@/lib/utils";
 
 export interface ExperienceSectionProps {
@@ -14,79 +17,93 @@ export interface ExperienceSectionProps {
 export function ExperienceSection({
   className,
   items = PORTFOLIO_DATA.experience,
-  id = "experience",
+  id = "work",
 }: ExperienceSectionProps) {
+  const { play } = useSound();
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+
   return (
-    <section id={id} className={cn("space-y-8", className)}>
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-neutral-500 mb-1">Career Path</p>
-          <h2 className="text-3xl font-bold text-neutral-900 dark:text-white">
-            Experience & Impact
-          </h2>
-        </div>
-      </div>
+    <section id={id} className={cn("space-y-5", className)}>
+      <BlurReveal>
+        <SectionTitle eyebrow="Career Path" title="Experience & Impact" />
+      </BlurReveal>
 
-      <div className="space-y-6">
-        {items.map((exp, idx) => (
-          <div
-            key={idx}
-            className={cn(
-              "group relative flex flex-col p-6 sm:p-8 rounded-2xl border transition-all duration-300",
-              "bg-white/40 border-neutral-200 hover:border-neutral-300 hover:bg-white/60",
-              "dark:bg-neutral-900/40 dark:border-neutral-800 dark:hover:border-neutral-700 dark:hover:bg-neutral-900/60",
-            )}
-          >
-            <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
-              <div>
-                <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-1">
-                  {exp.role}
-                </h3>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5">
-                    <Briefcase size={14} className="text-neutral-500 shrink-0" />
-                    <p className="text-sm text-neutral-600 dark:text-neutral-400 font-medium">
-                      {exp.company}
-                    </p>
-                  </div>
-                  {exp.location && (
-                    <>
-                      <span className="text-neutral-400 dark:text-neutral-600 text-xs">•</span>
-                      <span className="text-xs text-neutral-500">{exp.location}</span>
-                    </>
-                  )}
-                </div>
-              </div>
-              <span
-                className={cn(
-                  "text-xs font-medium px-3 py-1.5 rounded-full border flex items-center gap-1.5 whitespace-nowrap transition-colors shrink-0",
-                  "text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800",
-                  "group-hover:border-orange-500/30 group-hover:text-orange-500",
-                )}
-              >
-                <Calendar size={12} />
-                {exp.period}
-              </span>
-            </div>
-
-            <ul className="space-y-3">
-              {exp.highlights.map((highlight, i) => (
-                <li
-                  key={i}
-                  className="text-sm text-neutral-600 dark:text-neutral-400 flex items-start gap-3 group/item"
+      <BlurReveal delay={0.05}>
+        <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+          {items.map((exp, idx) => {
+            const isOpen = openIdx === idx;
+            return (
+              <div key={`${exp.role}-${idx}`}>
+                <button
+                  type="button"
+                  onMouseEnter={() => play("tick")}
+                  onClick={() => {
+                    play(isOpen ? "close" : "open");
+                    setOpenIdx(isOpen ? null : idx);
+                  }}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-5 text-left transition-colors hover:bg-secondary/45 cursor-pointer"
                 >
-                  <ChevronRight
-                    size={16}
-                    className="text-orange-400 mt-0.5 shrink-0 group-hover/item:translate-x-0.5 transition-transform"
-                  />
-                  <span className="leading-relaxed">{highlight}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary/70 text-foreground">
+                      <Briefcase className="size-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-[14px] font-semibold text-foreground">
+                        {exp.role}
+                      </p>
+                      <p className="truncate text-[12px] text-muted-foreground">
+                        {exp.company}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="text-right hidden sm:block">
+                      <p className="text-[12px] font-medium text-foreground tabular-nums">
+                        {exp.period}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {exp.location}
+                      </p>
+                    </div>
+                    <ChevronDown
+                      className={cn(
+                        "size-4 text-muted-foreground transition-transform duration-200",
+                        isOpen && "rotate-180",
+                      )}
+                    />
+                  </div>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <ul className="space-y-2 border-t border-border/60 bg-secondary/20 px-5 py-4">
+                        {exp.highlights.map((h, i) => (
+                          <li
+                            key={i}
+                            className="flex items-start gap-2.5 text-[13px] leading-relaxed text-muted-foreground"
+                          >
+                            <span className="mt-2 size-1 shrink-0 rounded-full bg-emerald-500" />
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      </BlurReveal>
     </section>
   );
 }

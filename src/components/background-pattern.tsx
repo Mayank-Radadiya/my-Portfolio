@@ -1,38 +1,17 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
+import React from "react";
 
-interface BackgroundPatternProps {
-  theme?: {
-    pattern?: string;
-  };
-}
-
-export function BackgroundPattern({ theme }: BackgroundPatternProps = {}) {
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Use explicit pattern from props if passed, otherwise adapt based on resolved theme
-  const pattern =
-    theme?.pattern ??
-    (mounted && resolvedTheme === "light"
-      ? "radial-gradient(#ccc 1px, transparent 1px)"
-      : "radial-gradient(#333 1px, transparent 1px)");
-
+export function BackgroundPattern() {
   return (
     <div
-      className="fixed inset-0 z-0 opacity-[0.03] pointer-events-none transition-opacity duration-300 bg-dot-pattern"
-      style={{
-        backgroundImage: pattern,
-        backgroundSize: "24px 24px",
-      }}
+      className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[660px] z-[2]"
       aria-hidden="true"
-    />
+    >
+      {/* Persistent left & right dashed vertical blueprint rails */}
+      <div className="hidden sm:block absolute inset-y-0 left-0 border-l border-dashed border-[var(--line)]" />
+      <div className="hidden sm:block absolute inset-y-0 right-0 border-r border-dashed border-[var(--line)]" />
+    </div>
   );
 }
 

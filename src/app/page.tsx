@@ -7,38 +7,39 @@ import { EducationSection } from "@/components/education-section";
 import { GitHubActivity } from "@/components/github-activity";
 import { ContactSection } from "@/components/contact-section";
 import { Footer } from "@/components/footer";
+import { BlueprintDivider } from "@/components/blueprint-frame";
 
 export default function Page() {
   return (
-    <main className="max-w-3xl mx-auto px-6 pt-24 relative z-10 space-y-16 pb-32">
+    <main className="relative z-10 mx-auto max-w-[660px] px-4 sm:px-5 pt-20 pb-0 space-y-11">
       <HeroHeader />
       <SpotifyCard />
 
-      <hr className="border-neutral-200 dark:border-neutral-900" />
+      <BlueprintDivider />
 
       <TechStack />
 
-      <hr className="border-neutral-200 dark:border-neutral-900" />
+      <BlueprintDivider />
 
       <ExperienceSection id="work" />
 
-      <hr className="border-neutral-200 dark:border-neutral-900" />
+      <BlueprintDivider />
 
       <ProjectsSection id="projects" />
 
-      <hr className="border-neutral-200 dark:border-neutral-900" />
-
-      <EducationSection id="education" />
-
-      <hr className="border-neutral-200 dark:border-neutral-900" />
+      <BlueprintDivider />
 
       <GitHubActivity />
 
-      <hr className="border-neutral-200 dark:border-neutral-900" />
+      <BlueprintDivider />
+
+      <EducationSection id="education" />
+
+      <BlueprintDivider />
 
       <ContactSection id="contact" />
 
-      <hr className="border-neutral-200 dark:border-neutral-900" />
+      <BlueprintDivider />
 
       <Footer />
     </main>
