@@ -1,10 +1,8 @@
-import { BackgroundPattern } from "@/components/background-pattern";
+import { AppShell } from "@/components/app-shell";
 import { MinecraftProvider } from "@/components/minecraft/minecraft-provider";
-import { SakuraAmbient } from "@/components/minecraft/sakura-ambient";
-import Navbar from "@/components/navbar";
-import { Oneko } from "@/components/oneko";
 import { SoundProvider } from "@/components/sound-provider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { UiThemeProvider } from "@/components/ui-theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DATA } from "@/data/resume";
 import { cn } from "@/lib/utils";
@@ -17,7 +15,6 @@ import {
   Silkscreen,
 } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "react-hot-toast";
 
 const fontSans = Hanken_Grotesk({
   subsets: ["latin"],
@@ -48,6 +45,8 @@ const fontCaveat = Caveat({
   variable: "--font-caveat",
   weight: ["400", "500", "600", "700"],
 });
+
+const UI_THEME_INIT_SCRIPT = `(function(){try{var p=new URLSearchParams(window.location.search).get("theme");var s=window.localStorage.getItem("portfolio-ui-theme");var t=(p==="clean"||p==="minecraft")?p:(s==="clean"||s==="minecraft")?s:"minecraft";document.documentElement.setAttribute("data-ui-theme",t);}catch(e){document.documentElement.setAttribute("data-ui-theme","minecraft");}})();`;
 
 export const metadata: Metadata = {
   title: {
@@ -85,7 +84,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-ui-theme="minecraft" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: UI_THEME_INIT_SCRIPT }} />
+      </head>
       <body
         className={cn(
           "min-h-screen bg-background text-foreground font-sans antialiased overflow-x-hidden selection:bg-sakura-300/45 selection:text-sakura-900 dark:selection:bg-campfire-400/30 dark:selection:text-campfire-300",
@@ -97,28 +99,15 @@ export default function RootLayout({
         )}
       >
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          <MinecraftProvider>
-            <SoundProvider>
-              <TooltipProvider delayDuration={0}>
-                <Toaster
-                  toastOptions={{
-                    className:
-                      "!mc-tooltip !rounded-none !font-silkscreen !text-[11px] !text-white !px-3.5 !py-2.5",
-                  }}
-                />
-                <BackgroundPattern />
-                <SakuraAmbient />
-                <Navbar />
-                {children}
-                {/* Subtle bottom ambient edge */}
-                <div
-                  className="fixed bottom-0 left-0 right-0 z-10 h-12 pointer-events-none bottom-blur-vignette"
-                  aria-hidden="true"
-                />
-                <Oneko />
-              </TooltipProvider>
-            </SoundProvider>
-          </MinecraftProvider>
+          <UiThemeProvider>
+            <MinecraftProvider>
+              <SoundProvider>
+                <TooltipProvider delayDuration={0}>
+                  <AppShell>{children}</AppShell>
+                </TooltipProvider>
+              </SoundProvider>
+            </MinecraftProvider>
+          </UiThemeProvider>
         </ThemeProvider>
       </body>
     </html>

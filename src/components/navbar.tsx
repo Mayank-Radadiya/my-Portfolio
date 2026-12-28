@@ -196,7 +196,7 @@ export function Navbar() {
       <nav
         aria-label="Primary navigation"
         data-scrolled={scrolled}
-        className="mc-navbar-surface fixed top-0 inset-x-0 z-50 backdrop-blur-xl transition-all duration-300"
+        className="mc-navbar-surface fixed top-[38px] inset-x-0 z-50 backdrop-blur-xl transition-all duration-300"
       >
         <div className="relative mx-auto flex h-[60px] max-w-[660px] items-center justify-between px-4 sm:px-5">
           {/* Subtle corner rail joints */}

@@ -21,7 +21,7 @@ const config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", ...fontFamily.sans],
-        heading: ["var(--font-pixel)", "var(--font-sans)", ...fontFamily.sans],
+        heading: ["var(--font-heading-active)", "var(--font-sans)", ...fontFamily.sans],
         pixel: ["var(--font-pixel)", "var(--font-sans)", ...fontFamily.sans],
         silkscreen: ["var(--font-silkscreen)", "var(--font-mono)", ...fontFamily.mono],
         mono: ["var(--font-mono)", ...fontFamily.mono],
@@ -88,7 +88,7 @@ const config = {
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 1px)",
-        sm: "0px",
+        sm: "var(--radius-sm)",
       },
       keyframes: {
         "accordion-down": {

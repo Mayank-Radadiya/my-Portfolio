@@ -79,6 +79,8 @@ body {
     --aurora-accent: #2c9b86;
 
     --radius: 0.125rem;
+    --radius-sm: 0px;
+    --font-heading-active: var(--font-pixel);
   }
 
   .dark {
@@ -613,6 +615,217 @@ body {
 
 .group\/avatar:hover .mc-enchant-sweep {
   animation: mc-enchant-glint 0.78s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* ─── Clean (Plain Blueprint) theme overrides from main ─── */
+html[data-ui-theme="clean"] body {
+  background-color: #ffffff;
+  color: #171717;
+  background-image: none;
+  background-attachment: scroll;
+}
+
+html[data-ui-theme="clean"].dark body {
+  background-color: #100e0e;
+  color: #f5f5f5;
+  background-image: none;
+  background-attachment: scroll;
+}
+
+html[data-ui-theme="clean"] ::selection {
+  background-color: rgba(14, 165, 233, 0.2);
+  color: #0c4a6e;
+}
+
+html[data-ui-theme="clean"].dark ::selection {
+  background-color: rgba(56, 189, 248, 0.25);
+  color: #bae6fd;
+}
+
+html[data-ui-theme="clean"] {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 9%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 9%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 9%;
+
+  --primary: 0 0% 9%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 0 0% 96.5%;
+  --secondary-foreground: 0 0% 9%;
+
+  --muted: 0 0% 96.5%;
+  --muted-foreground: 0 0% 45%;
+
+  --accent: 199 89% 48%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 0 0% 90%;
+  --input: 0 0% 90%;
+  --ring: 0 0% 9%;
+
+  --surface: #ffffff;
+  --surface-subtle: #fafafa;
+  --surface-raised: #f5f5f5;
+  --line: #e5e5e5;
+  --line-strong: #d4d4d4;
+  --line-joint: #bdbdbd;
+
+  --radius: 0.625rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --font-heading-active: var(--font-sans);
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.14) transparent;
+}
+
+html[data-ui-theme="clean"].dark {
+  --background: 0 7% 6%;
+  --foreground: 0 0% 96%;
+
+  --card: 0 5% 8%;
+  --card-foreground: 0 0% 96%;
+
+  --popover: 0 5% 9%;
+  --popover-foreground: 0 0% 96%;
+
+  --primary: 0 0% 96%;
+  --primary-foreground: 0 7% 6%;
+
+  --secondary: 0 4% 12%;
+  --secondary-foreground: 0 0% 96%;
+
+  --muted: 0 4% 12%;
+  --muted-foreground: 0 0% 60%;
+
+  --accent: 199 89% 56%;
+  --accent-foreground: 0 7% 6%;
+
+  --destructive: 0 63% 31%;
+  --destructive-foreground: 0 0% 96%;
+
+  --border: 0 4% 16%;
+  --input: 0 4% 16%;
+  --ring: 0 0% 83%;
+
+  --surface: #100e0e;
+  --surface-subtle: #151313;
+  --surface-raised: #1a1818;
+  --line: #262323;
+  --line-strong: #363232;
+  --line-joint: #4a4545;
+
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+html[data-ui-theme="clean"] * {
+  scrollbar-color: rgba(0, 0, 0, 0.14) transparent;
+}
+html[data-ui-theme="clean"].dark * {
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+html[data-ui-theme="clean"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+html[data-ui-theme="clean"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html[data-ui-theme="clean"] ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.14);
+  border: 0;
+  border-radius: 9999px;
+}
+html[data-ui-theme="clean"].dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+html[data-ui-theme="clean"] .bp-hline {
+  border-top: 1px dashed var(--line);
+}
+
+html[data-ui-theme="clean"] .bp-joint {
+  width: 5px;
+  height: 5px;
+  background: var(--line-joint);
+  border: 0;
+  border-radius: 1px;
+}
+
+html[data-ui-theme="clean"] .bottom-blur-vignette {
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.85) 0%,
+    transparent 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+html[data-ui-theme="clean"].dark .bottom-blur-vignette {
+  background: linear-gradient(
+    to top,
+    rgba(16, 14, 14, 0.85) 0%,
+    transparent 100%
+  );
+}
+
+/* ─── Feathered Hero Banner Vignette (clean theme) ─── */
+.banner-feather {
+  mask-image:
+    radial-gradient(ellipse 96% 90% at 50% 50%, #000 58%, transparent 100%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 96% 90% at 50% 50%, #000 58%, transparent 100%);
+}
+
+/* ─── Tactile 3D-lite button border (clean theme) ─── */
+.tactile-btn {
+  box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.08);
+}
+.dark .tactile-btn {
+  box-shadow: 0 2px 0 0 rgba(255, 255, 255, 0.06);
+}
+.tactile-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 0px 0 0 rgba(0, 0, 0, 0.05);
+}
+
+/* ─── Equalizer bar animation (clean theme) ─── */
+@keyframes studio-eq {
+  0%, 100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.studio-eq-bar {
+  transform-origin: bottom center;
+  animation: studio-eq 1.15s ease-in-out infinite;
+}
+
+/* ─── Clean avatar mask swap ─── */
+@keyframes classic-avatar-mask-scale {
+  from {
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+  }
+}
+html[data-ui-theme="clean"] .avatar-swap-in {
+  animation: classic-avatar-mask-scale 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ─── Scroll anchor offset for top theme bar + navbar ─── */
+main section[id] {
+  scroll-margin-top: 112px;
 }
 
 /* ─── Reduced motion ─── */
