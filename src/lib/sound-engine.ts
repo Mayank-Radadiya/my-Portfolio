@@ -14,7 +14,7 @@ export type SoundEffect =
 class MinecraftSoundEngine {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
-  private lastTickTime = 0;
+  private lastTickTime = -Infinity;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -24,10 +24,11 @@ class MinecraftSoundEngine {
         (window as unknown as { webkitAudioContext: typeof AudioContext })
           .webkitAudioContext;
       if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
-    }
-    if (this.ctx.state === "suspended") {
-      this.ctx.resume().catch(() => {});
+      try {
+        this.ctx = new AudioCtx();
+      } catch {
+        return null;
+      }
     }
     return this.ctx;
   }
@@ -44,13 +45,29 @@ class MinecraftSoundEngine {
     return buffer;
   }
 
+  public observeReady(onChange: (ready: boolean) => void) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const update = () => onChange(ctx.state === "running");
+    ctx.addEventListener("statechange", update);
+    update();
+    return () => ctx.removeEventListener("statechange", update);
+  }
+
   public unlock() {
-    this.ensureContext();
+    const ctx = this.ensureContext();
+    if (!ctx || ctx.state === "running") return ctx;
+
+    // Don't queue hover sounds to play all at once on the first click.
+    if (window.navigator.userActivation?.isActive === false) return null;
+    ctx.resume().catch(() => {});
+    return ctx;
   }
 
   /** Play a gentle pentatonic Minecraft Note Block harp pitch (0..5+) */
   public playNote(step = 0) {
-    const ctx = this.ensureContext();
+    const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
     // C major pentatonic scale ascending from C5
@@ -87,7 +104,7 @@ class MinecraftSoundEngine {
   }
 
   public play(effect: SoundEffect) {
-    const ctx = this.ensureContext();
+    const ctx = this.unlock();
     if (!ctx) return;
 
     const now = ctx.currentTime;

@@ -1,13 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { PORTFOLIO_DATA, ExperienceItem } from "@/data/portfolio";
 import { useSound } from "@/components/sound-provider";
 import { SectionTitle, BlurReveal } from "@/components/blueprint-frame";
-import { PixelSword } from "@/components/minecraft/pixel-icons";
+import { PixelSword, PixelGrassBlock, PixelPickaxe, PixelCampfire, PixelEmerald, PixelBook } from "@/components/minecraft/pixel-icons";
 import { cn } from "@/lib/utils";
+
+const questIcons = {
+  block: PixelGrassBlock,
+  pickaxe: PixelPickaxe,
+  campfire: PixelCampfire,
+  emerald: PixelEmerald,
+};
 
 export interface ExperienceSectionProps {
   className?: string;
@@ -20,6 +27,7 @@ export function ExperienceSection({
   items = PORTFOLIO_DATA.experience,
   id = "work",
 }: ExperienceSectionProps) {
+  const reduceMotion = useReducedMotion();
   const { play } = useSound();
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
@@ -47,38 +55,32 @@ export function ExperienceSection({
                     setOpenIdx(isOpen ? null : idx);
                   }}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-5 text-left transition-colors hover:bg-secondary/50 cursor-pointer"
+                  className="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 bg-secondary/50 px-4 py-4 text-left hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring sm:grid-cols-[1fr_auto_auto] sm:px-5"
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="mc-slot flex size-10 shrink-0 items-center justify-center">
-                      <PixelSword className="size-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate font-pixel text-[17px] font-bold text-foreground leading-tight">
-                        {exp.role}
-                      </p>
-                      <p className="truncate text-[12px] text-muted-foreground mt-0.5">
-                        {exp.company}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="text-right hidden sm:block">
-                      <p className="font-silkscreen text-[9.5px] text-emeraldmc-600 dark:text-emeraldmc-300 tabular-nums">
-                        {exp.period}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
-                        {exp.location}
-                      </p>
-                    </div>
+                  <span>
+                    <span className="block font-pixel text-xl font-bold leading-tight">
+                      {exp.role}
+                    </span>
+                    <span className="mt-1 block text-[13px] text-muted-foreground">
+                      {exp.company}
+                    </span>
+                  </span>
+                  <span className="col-start-1 flex flex-wrap gap-x-3 text-xs sm:col-start-2 sm:block sm:text-right">
+                    <span className="font-semibold text-emeraldmc-700 dark:text-emeraldmc-300">
+                      {exp.period}
+                    </span>
+                    <span className="block text-muted-foreground sm:mt-1">
+                      {exp.location}
+                    </span>
+                  </span>
+                  <span className="col-start-2 row-start-1 row-end-3 self-center sm:col-start-3 sm:row-end-2">
                     <ChevronDown
                       className={cn(
-                        "size-4 text-muted-foreground transition-transform duration-200",
+                        "size-4 text-muted-foreground motion-safe:transition-transform duration-200",
                         isOpen && "rotate-180 text-foreground",
                       )}
                     />
-                  </div>
+                  </span>
                 </button>
 
                 <AnimatePresence initial={false}>
@@ -87,22 +89,40 @@ export function ExperienceSection({
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
-                      <ul className="space-y-2.5 border-t-2 border-dashed border-[var(--line)] bg-secondary/28 px-5 py-4">
-                        {exp.highlights.map((h, i) => (
-                          <li
-                            key={i}
-                            className="flex items-start gap-2.5 text-[13px] leading-relaxed text-muted-foreground"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="mt-2 size-2 shrink-0 bg-sakura-400 dark:bg-emeraldmc-400 shadow-[inset_1px_1px_0_rgba(255,255,255,0.45)]"
-                            />
-                            <span>{h}</span>
-                          </li>
-                        ))}
+                      <ul className="border-t-2 border-[var(--line)] px-4 py-5 sm:px-5">
+                        {exp.highlights.map((entry, i) => {
+                          const quest = typeof entry === "string" ? null : entry;
+                          const Icon = quest ? questIcons[quest.icon] : PixelBook;
+                          return (
+                            <li
+                              key={i}
+                              className="relative flex items-start gap-3 pb-5 last:pb-0 sm:gap-4"
+                            >
+                              {i < exp.highlights.length - 1 && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute bottom-0 left-[19px] top-10 border-l-2 border-dashed border-[var(--line-strong)]"
+                                />
+                              )}
+                              <span aria-hidden="true" className="mc-slot grid size-10 shrink-0 place-items-center">
+                                <Icon className="size-6" />
+                              </span>
+                              <div>
+                                {quest && (
+                                  <h3 className="mb-1 font-pixel text-base font-bold leading-tight">
+                                    {quest.title}
+                                  </h3>
+                                )}
+                                <p className="text-[13px] leading-relaxed text-muted-foreground">
+                                  {typeof entry === "string" ? entry : entry.description}
+                                </p>
+                              </div>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </motion.div>
                   )}

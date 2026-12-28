@@ -1,0 +1,482 @@
+.biome {
+  --edge: clamp(15px, 4cqw, 21px);
+  --ink: #151020;
+  --caption: #242048;
+  --highlight: #fff5cd;
+  --plank: #28233c;
+  --bar: #1b1829;
+
+  position: relative;
+  z-index: 2;
+  container-type: inline-size;
+  isolation: isolate;
+  background: var(--bar);
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 4px 0 var(--bevel-dark);
+}
+
+:global(.dark) .biome {
+  --caption: #fff6e4;
+}
+
+.biome button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.biome button:focus-visible {
+  outline: 2px solid #fff7b9;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #392632;
+}
+
+.scene {
+  position: relative;
+  height: max(254px, 52cqw);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* The sign hangs over the open sky, clear of the roof and the moving cart. */
+.intro {
+  width: 60%;
+  padding-left: clamp(14px, 4.6cqw, 29px);
+  color: var(--caption);
+}
+
+.sign {
+  display: block;
+  width: clamp(145px, 33cqw, 202px);
+  min-height: 44px;
+  margin-left: -2px;
+  cursor: pointer;
+  color: var(--highlight);
+}
+
+.sign svg { width: 100%; overflow: visible; }
+
+.drop, .ring {
+  display: block;
+  position: relative;
+  transform-origin: 39% 0;
+}
+
+.board {
+  position: absolute;
+  inset: 6% 29% 0 19%;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  font: 600 clamp(13px, 3cqw, 18px)/1 var(--font-pixel), sans-serif;
+  text-shadow: 0 2px #511f35, 1px 0 #511f35;
+}
+
+.bell { transform-origin: 0 0; }
+.clapper { transform-origin: 0 10px; }
+.chime { opacity: 0; }
+
+.intro blockquote {
+  font: 500 clamp(14px, 3.2cqw, 20px)/1.24 var(--font-pixel), sans-serif;
+  text-wrap: balance;
+  letter-spacing: -.02em;
+  margin-top: clamp(4px, 1cqw, 6px);
+  text-shadow: 0 1px #e4f9ffad;
+}
+
+:global(.dark) .intro blockquote {
+  text-shadow: 0 2px #24133e, 0 0 9px #1e124c;
+}
+
+/* Rail travel is isolated from the bounce and the cat's own gestures. */
+.carriage {
+  position: absolute;
+  inset: auto var(--edge) 12px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pet {
+  position: relative;
+  width: clamp(72px, 17.6cqw, 108px);
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.conductor {
+  position: relative;
+  display: block;
+}
+
+.cat {
+  width: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 1px #24142c54);
+}
+
+.happy { opacity: 0; }
+.ear { transform-origin: 19px 14px; }
+.eye { transform-origin: 22px 23px; }
+.head { transform-origin: 32px 32px; }
+.cap { transform-origin: 39px 12px; }
+.pin { transform-origin: 11px 11px; }
+.tail { transform-origin: 17px 40px; }
+.paw { transform-origin: 23px 41px; }
+
+.bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  padding: 3px 7px;
+  border: 2px solid var(--ink);
+  color: var(--accent);
+  background: #23192f;
+  box-shadow: inset 0 0 0 1px #6a546b, 0 2px #291b38ad;
+  font: 600 14px/1.2 var(--font-pixel), sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50%;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 5px;
+  background: var(--ink);
+}
+
+.track {
+  position: absolute;
+  inset: auto 0 0;
+  height: 13px;
+  background:
+    linear-gradient(#29213b 1px, #fff0c6 1px 3px, #94829a 3px 5px, var(--ink) 5px 7px, transparent 7px),
+    repeating-linear-gradient(90deg, #774134 0 3px, #bd7953 3px 15px, #753b36 15px 18px, #2b1d30 18px 24px);
+  box-shadow: 0 -2px 5px #26163330, inset 0 -2px #4e2b32;
+  pointer-events: none;
+}
+
+/* Five station lamps double as the collection indicator. */
+.stops {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-inline: var(--edge);
+  background: linear-gradient(#332944, var(--plank));
+  border-top: 3px solid var(--ink);
+  box-shadow: inset 0 2px #52405e;
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 13px 0 10px;
+  color: #f4e8eb;
+  font: 500 clamp(12px, 2.7cqw, 16px)/1.2 var(--font-pixel), sans-serif;
+}
+
+.stop + .stop::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  height: 64%;
+  width: 2px;
+  background: #211a31;
+  box-shadow: 1px 0 #433852;
+}
+
+.stop::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 9px;
+  top: -6px;
+  background: #4d4156;
+  border: 2px solid var(--ink);
+  box-shadow: inset 0 2px #ffffff36;
+}
+
+.stop[data-visited="true"]::after {
+  background: var(--gem);
+  box-shadow: inset 0 2px #ffffff85, 0 0 10px var(--gem);
+}
+
+.stop > span { position: relative; }
+
+.stop:is(:hover, :focus-visible),
+.stop[aria-current] { color: var(--gem); }
+
+.stop[aria-current] {
+  background: linear-gradient(transparent, color-mix(in srgb, var(--gem) 14%, transparent));
+  box-shadow: inset 0 -3px var(--gem);
+}
+
+.stop:focus-visible { z-index: 1; }
+.icon {
+  width: clamp(27px, 5.9cqw, 36px);
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px #171024);
+}
+
+.count {
+  position: absolute;
+  top: -1px;
+  left: 88%;
+  color: var(--gem);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px #201932;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 2px solid var(--ink);
+  color: #ffce84;
+  font: 400 10px/1.35 var(--font-silkscreen), monospace;
+}
+
+.hud h2 { display: flex; align-items: center; gap: 6px; }
+.hud p { color: #d3cadd; font: 400 13px/1.3 var(--font-sans), sans-serif; }
+.hud span { margin-left: auto; color: #a1ef88; }
+.meter {
+  width: 22%;
+  height: 10px;
+  position: relative;
+  border: 2px solid #0d0b17;
+  background: #393349;
+}
+
+.meter div {
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(#bcfa83 30%, #6dc94b 30% 80%, #378541 80%);
+}
+
+.meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #17102599 calc(10% - 1px) 10%);
+}
+
+@container (max-width: 480px) {
+  .hud { flex-wrap: wrap; gap: 5px 8px; padding: 10px 12px; }
+  .hud p { order: 1; flex-basis: 100%; }
+  .meter { width: 30%; }
+  .count { font-size: 10px; }
+  .bubble { font-size: 12px; padding: 2px 5px; }
+}
+
+@container (max-width: 340px) {
+  .intro { width: 63%; }
+  .intro blockquote { line-height: 1.17; }
+  .stop { font-size: 11px; }
+}
+
+/* Choreograph the cart's arrival and the celebration from the same travel time. */
+.fireworks {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.fireworks i {
+  position: absolute;
+  font-size: clamp(2px, .65cqw, 4px);
+  width: 1em;
+  height: 1em;
+  box-shadow:
+    0 -10em, 7em -7em, 10em 0, 7em 7em, 0 10em, -7em 7em, -10em 0, -7em -7em,
+    3em -7em #fffad0, 7em -3em #fffad0, 7em 3em #fffad0, 3em 7em #fffad0,
+    -3em 7em #fffad0, -7em 3em #fffad0, -7em -3em #fffad0, -3em -7em #fffad0,
+    0 -5em, 4em -4em, 5em 0, 4em 4em, 0 5em, -4em 4em, -5em 0, -4em -4em;
+}
+
+.fireworks i:nth-child(1) { left: 13%; top: 64%; --delay: .1s; }
+.fireworks i:nth-child(2) { left: 33%; top: 62%; --delay: .7s; }
+.fireworks i:nth-child(3) { left: 60%; top: 16%; --delay: .4s; }
+.fireworks i:nth-child(4) { left: 76%; top: 52%; --delay: 0s; }
+.fireworks i:nth-child(5) { left: 89%; top: 24%; --delay: .9s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .biome[data-active="false"] * {
+    animation-play-state: paused !important;
+    transition: none !important;
+  }
+
+  .drop { animation: hang .82s ease-out; }
+  .ring { animation: swing 1s ease-in-out; }
+  .ring .bell { animation: bellSwing 1.08s ease-in-out; }
+  .ring .clapper { animation: strike .35s ease-in-out 3; }
+  .ring .chime { animation: soundWaves .44s steps(4) 2; }
+  .sign:is(:hover, :focus-visible) .bell { rotate: -10deg; }
+  .bell { transition: rotate .18s ease-out; }
+
+  .carriage { transition: transform var(--travel) cubic-bezier(.44, .05, .22, 1); }
+  .head {
+    animation: breathe 3.4s steps(3) infinite;
+    transition: rotate .2s ease-out;
+  }
+  .pet:is(:hover, :focus-visible) .head { rotate: -5deg; }
+  .eye { animation: blink 5.3s steps(2) infinite; }
+  .tail { animation: flick 3.2s steps(10) infinite; }
+  .ear { animation: twitch 5.7s steps(3) infinite; }
+
+  .conductor[data-action="ride"] .rider {
+    transform-origin: 32px 38px;
+    animation: lean var(--travel) ease-in-out;
+  }
+  .conductor[data-action="ride"] .wheel {
+    animation: roll var(--travel) cubic-bezier(.44, .05, .22, 1);
+  }
+  .conductor[data-action="ride"] .pin {
+    animation: pinOn .38s steps(5) var(--travel) backwards;
+  }
+  .conductor:not([data-action="idle"]) .cat {
+    transform-origin: bottom;
+    animation: settle .46s ease-out var(--travel);
+  }
+  .conductor:not([data-action="idle"]) .happy {
+    animation: smile .94s steps(1) var(--travel);
+  }
+  .conductor:not([data-action="idle"]) .eye {
+    animation: closeEyes .94s steps(1) var(--travel), blink 5.3s steps(2) infinite;
+  }
+  .conductor[data-action="pet"] .paw { animation: wave .93s steps(8); }
+  .conductor[data-action="ring"] .cap { animation: tip .96s steps(6); }
+  .conductor[data-action="ring"] .paw { animation: salute .96s steps(6); }
+  .bubble { animation: reward 1.05s ease-out var(--travel); }
+  .fireworks i { animation: celebrate 1.45s cubic-bezier(.23,.7,.47,1) calc(var(--travel) + var(--delay)) both; }
+
+  .meter div { transition: transform .3s steps(6); }
+  .icon { transition: transform .18s ease-out; }
+  .stop:is(:hover, :focus-visible) .icon { transform: translateY(-3px); }
+  .stop:active .icon { transform: translateY(1px) scale(.9); }
+  .picked { animation: collect .38s ease-out; }
+  .flame { transform-origin: 11px 15px; animation: glow .88s steps(2) infinite; }
+}
+
+@keyframes hang {
+  from { transform: translateY(-30px) rotate(-5deg); }
+  32% { transform: translateY(3px) rotate(3deg); }
+  58% { transform: rotate(-1.6deg); }
+  80% { transform: rotate(.8deg); }
+}
+
+@keyframes swing {
+  12% { transform: rotate(2.8deg); }
+  35% { transform: rotate(-1.9deg); }
+  59% { transform: rotate(1deg); }
+  81% { transform: rotate(-.5deg); }
+}
+@keyframes bellSwing {
+  10% { transform: rotate(-35deg); }
+  27% { transform: rotate(29deg); }
+  44% { transform: rotate(-22deg); }
+  62% { transform: rotate(14deg); }
+  78% { transform: rotate(-7deg); }
+  92% { transform: rotate(3deg); }
+}
+@keyframes strike {
+  32% { transform: rotate(40deg); }
+  82% { transform: rotate(-40deg); }
+}
+@keyframes soundWaves {
+  0% { transform: translateX(-1px); opacity: 0; }
+  25%, 60% { opacity: 1; }
+  100% { transform: translateX(5px); opacity: 0; }
+}
+
+@keyframes breathe { 50% { transform: translateY(1px); } }
+@keyframes blink {
+  0%, 41%, 46%, 85%, 90%, 100% { transform: scaleY(1); }
+  43%, 44%, 87%, 88% { transform: scaleY(.2); }
+}
+@keyframes flick {
+  0%, 100% { transform: rotate(-4deg); }
+  45% { transform: rotate(17deg); }
+  74% { transform: rotate(5deg); }
+  85% { transform: rotate(9deg); }
+}
+@keyframes twitch {
+  0%, 26%, 31%, 36%, 100% { transform: none; }
+  29%, 34% { transform: rotate(-17deg); }
+}
+@keyframes lean {
+  30% { transform: rotate(var(--lean)); }
+  81% { transform: rotate(calc(-.65 * var(--lean))); }
+}
+@keyframes roll { to { transform: rotate(var(--turns)); } }
+@keyframes pinOn {
+  from { opacity: 0; transform: translateY(-11px) scale(.5); }
+  50% { opacity: 1; transform: translateY(2px) scale(1.16); }
+  78% { transform: translateY(-1px); }
+}
+@keyframes tip {
+  14% { transform: translateY(1px); }
+  32%, 54% { transform: translate(-1px, -5px) rotate(14deg); }
+  76% { transform: translateY(1px) rotate(-4deg); }
+}
+@keyframes salute {
+  22%, 60% { transform: translate(-4px, -7px) rotate(-25deg); }
+}
+@keyframes settle {
+  18% { transform: scale(1.03, .94); }
+  46% { transform: translateY(-4px); }
+  72% { transform: scale(1.01, .97); }
+}
+@keyframes smile {
+  0%, 91%, 100% { opacity: 0; }
+  8% { opacity: 1; }
+}
+@keyframes closeEyes {
+  0%, 91%, 100% { opacity: 1; }
+  8% { opacity: 0; }
+}
+@keyframes wave {
+  18%, 58% { transform: translate(-2px, -6px) rotate(-25deg); }
+  38%, 79% { transform: translate(-2px, -6px) rotate(12deg); }
+}
+@keyframes reward {
+  from { opacity: 0; transform: translateY(8px); }
+  15%, 78% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes celebrate {
+  from { transform: translateY(80px) scale(.04); opacity: 0; }
+  18% { transform: translateY(0) scale(.14); opacity: 1; }
+  48% { transform: scale(.85); opacity: 1; }
+  to { transform: translateY(18px) scale(1.12); opacity: 0; }
+}
+@keyframes collect {
+  22% { transform: translateY(-5px) scale(1.14); }
+  67% { transform: translateY(1px) scale(.97); }
+}
+@keyframes glow {
+  25% { transform: scale(.93, 1.13); }
+  55% { transform: scale(1.05, .9); }
+  75% { transform: scale(1, 1.06); }
+}
+
+/* Show the same reward as a still frame, then clear it for the next tap. */
+@media (prefers-reduced-motion: reduce) {
+  .biome *, .biome *::after, .biome *::before { transition-property: none; }
+  .bubble, .fireworks { animation: dismiss 0s 1.2s both; }
+  .pet:active .happy { opacity: 1; }
+  .pet:active .eye { opacity: 0; }
+}
+@keyframes dismiss { from { opacity: 1; } to { opacity: 0; } }

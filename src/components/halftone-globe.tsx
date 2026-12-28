@@ -1,171 +1,271 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useInView } from "framer-motion";
 import { useTheme } from "next-themes";
+import { useSound } from "@/components/sound-provider";
+import { createGlobeRenderer, type Garden } from "@/components/minecraft/globe-art";
+import { PixelSakura } from "@/components/minecraft/pixel-icons";
+import { CENTER_X, HEIGHT, WIDTH, plantAt, projectFlower, spinStep } from "@/lib/pixel-globe";
+import styles from "./halftone-globe.module.css";
 
-/** Rising voxel/pixel Minecraft Cherry Blossom Earth hemisphere with orbiting pixel bee */
-export function HalftoneGlobe() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+interface Drag {
+  id: number;
+  startX: number;
+  startY: number;
+  lastX: number;
+  lastTime: number;
+  moved: boolean;
+}
+
+const MAX_FLOWERS = 32;
+const FIRST_ROW = 114;
+const LAST_ROW = 258;
+const STEP_ANGLE = Math.PI / 5;
+
+export function HalftoneGlobe({ onPlant }: { onPlant?: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const visible = useInView(canvas);
   const { resolvedTheme } = useTheme();
+  const { play } = useSound();
+  const hintId = useId();
+  const [paused, setPaused] = useState(false);
+  const [count, setCount] = useState(0);
+
+  // Keep animation and pointer samples out of React's render cycle.
+  const garden = useRef<Garden>({ angle: 0.2, time: 0, flowers: [], hover: null });
+  const drag = useRef<Drag | null>(null);
+  const velocity = useRef(0);
+  const restUntil = useRef(0);
+  const targetRow = useRef(186);
+  const draw = useRef<() => void>();
+  const still = useRef(false);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!visible || !canvas.current) return;
+    const render = createGlobeRenderer(canvas.current, resolvedTheme === "dark");
+    if (!render) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const world = garden.current;
+    let last = 0;
+    let next = 0;
+    let frame = 0;
 
-    const W = 680;
-    const H = 225;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.scale(dpr, dpr);
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    // Deterministic biome noise: ocean, grass plains, cherry grove, snow peak
-    const biomeValue = (lat: number, lon: number) =>
-      Math.sin(lon * 2.1 + 0.5) * Math.cos(lat * 2.3) +
-      Math.sin(lon * 4.4 - lat * 1.9) * 0.44 +
-      Math.cos(lon * 1.5 + lat * 3.1) * 0.34;
-
-    const sakuraNoise = (lat: number, lon: number) =>
-      Math.sin(lon * 5.2 + lat * 3.7) * Math.cos(lon * 2.9 - lat * 4.1);
-
-    const cx = W / 2;
-    const cy = H + 96;
-    const R = 252;
-    let rot = 0.2;
-    let raf = 0;
-
-    const drawFrame = () => {
-      ctx.clearRect(0, 0, W, H);
-      const isDark = resolvedTheme === "dark";
-
-      // Blocky pixel grid (larger crisp square voxels!)
-      const step = 8;
-      for (let y = 14; y < H; y += step) {
-        for (let x = cx - R; x <= cx + R; x += step) {
-          const dx = x - cx;
-          const dy = y - cy;
-          const dist2 = dx * dx + dy * dy;
-          if (dist2 > R * R) continue;
-
-          const z = Math.sqrt(R * R - dist2);
-          const nx = dx / R;
-          const ny = dy / R;
-          const nz = z / R;
-
-          const lat = Math.asin(Math.max(-1, Math.min(1, ny)));
-          const lon = Math.atan2(nx, nz) + rot;
-          const v = biomeValue(lat, lon);
-          const edgeFade = Math.max(0, Math.min(1, (nz - 0.04) * 1.75));
-          const shade = 0.3 + 0.7 * edgeFade;
-
-          if (v > 0.72) {
-            // High snow/quartz peak
-            ctx.fillStyle = isDark
-              ? `rgba(226, 236, 250, ${(0.86 * shade).toFixed(2)})`
-              : `rgba(255, 255, 255, ${(0.95 * shade).toFixed(2)})`;
-            ctx.fillRect(x - 3, y - 3, 6, 6);
-          } else if (v > 0.22) {
-            const isSakuraGrove = sakuraNoise(lat, lon) > 0.24;
-            if (isSakuraGrove) {
-              // Cherry Blossom Grove biome patch
-              ctx.fillStyle = isDark
-                ? `rgba(244, 151, 184, ${(0.92 * shade).toFixed(2)})`
-                : `rgba(238, 116, 162, ${(0.92 * shade).toFixed(2)})`;
-              ctx.fillRect(x - 3, y - 3, 6, 6);
-              ctx.fillStyle = isDark
-                ? `rgba(255, 210, 228, ${(0.55 * shade).toFixed(2)})`
-                : `rgba(255, 222, 236, ${(0.75 * shade).toFixed(2)})`;
-              ctx.fillRect(x - 3, y - 3, 3, 2);
-            } else {
-              // Classic Minecraft Grass / Emerald Plains
-              ctx.fillStyle = isDark
-                ? `rgba(74, 194, 114, ${(0.9 * shade).toFixed(2)})`
-                : `rgba(78, 166, 65, ${(0.92 * shade).toFixed(2)})`;
-              ctx.fillRect(x - 3, y - 3, 6, 6);
-              ctx.fillStyle = isDark
-                ? `rgba(134, 240, 164, ${(0.45 * shade).toFixed(2)})`
-                : `rgba(132, 224, 108, ${(0.58 * shade).toFixed(2)})`;
-              ctx.fillRect(x - 3, y - 3, 3, 2);
-            }
-          } else {
-            // Minecraft Ocean water block
-            ctx.fillStyle = isDark
-              ? `rgba(56, 134, 214, ${(0.42 * shade).toFixed(2)})`
-              : `rgba(72, 152, 230, ${(0.38 * shade).toFixed(2)})`;
-            ctx.fillRect(x - 2.5, y - 2.5, 5, 5);
-          }
+    const paint = () => render(world, still.current);
+    draw.current = paint;
+    const tick = (now: number) => {
+      const elapsed = now - last;
+      // Render at 30 Hz during the idle orbit and at display speed during a flick.
+      if (now >= next || Math.abs(velocity.current) > 0.05) {
+        const seconds = Math.min(0.1, elapsed / 1000);
+        last = now;
+        if (now >= next) next = Math.max(now, next + 1000 / 30);
+        world.time += seconds;
+        if (!drag.current) {
+          const spin = spinStep({ angle: world.angle, velocity: velocity.current }, seconds);
+          world.angle = spin.angle;
+          velocity.current = spin.velocity;
+          if (!world.hover && world.time >= restUntil.current) world.angle += seconds * 0.16;
         }
+        paint();
       }
-
-      // Soft warm atmosphere rim glow
-      ctx.strokeStyle = isDark
-        ? "rgba(83, 216, 184, 0.22)"
-        : "rgba(244, 151, 184, 0.45)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R + 3, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-
-      // Orbiting tiny pixel Minecraft Bee!
-      const beeA = rot * 1.6 + 2.2;
-      const bx = cx + Math.cos(beeA) * (R + 26);
-      const by = cy + Math.sin(beeA) * 118 - 114 + Math.sin(rot * 14) * 3;
-      if (by > 12 && by < H - 14) {
-        const px = Math.round(bx);
-        const py = Math.round(by);
-        ctx.save();
-        ctx.translate(px, py);
-        // Wings
-        ctx.fillStyle = isDark ? "rgba(220,245,255,0.85)" : "rgba(255,255,255,0.95)";
-        ctx.fillRect(-4, -8, 6, 4);
-        // Yellow body
-        ctx.fillStyle = "#f7c836";
-        ctx.fillRect(-7, -4, 14, 9);
-        // Black stripes
-        ctx.fillStyle = "#2b211b";
-        ctx.fillRect(-4, -4, 2, 9);
-        ctx.fillRect(0, -4, 2, 9);
-        // Cute cyan eye
-        ctx.fillStyle = "#32b9f0";
-        ctx.fillRect(4, -2, 2, 2);
-        ctx.fillStyle = "#182026";
-        ctx.fillRect(6, -2, 1, 2);
-        ctx.restore();
-      }
-
-      // Orbiting tiny pixel sakura blossom sparkle
-      const petA = rot * 1.1 + 5.1;
-      const sx = cx + Math.cos(petA) * (R + 18);
-      const sy = cy + Math.sin(petA) * 112 - 110;
-      if (sy > 10 && sy < H - 14) {
-        ctx.fillStyle = "#ffc8dd";
-        ctx.fillRect(Math.round(sx) - 3, Math.round(sy) - 3, 6, 6);
-        ctx.fillStyle = "#ffd27a";
-        ctx.fillRect(Math.round(sx) - 1, Math.round(sy) - 1, 2, 2);
-      }
-
-      if (!reducedMotion) {
-        rot += 0.0045;
-        raf = requestAnimationFrame(drawFrame);
-      }
+      frame = requestAnimationFrame(tick);
     };
 
-    drawFrame();
-    return () => cancelAnimationFrame(raf);
-  }, [resolvedTheme]);
+    function syncMotion() {
+      cancelAnimationFrame(frame);
+      still.current = paused || motion.matches;
+      velocity.current = 0;
+      paint();
+      last = next = performance.now();
+      if (!still.current) frame = requestAnimationFrame(tick);
+    }
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+    return () => {
+      cancelAnimationFrame(frame);
+      motion.removeEventListener("change", syncMotion);
+      draw.current = undefined;
+    };
+  }, [visible, resolvedTheme, paused]);
+
+  function position(event: MouseEvent<HTMLButtonElement>) {
+    const bounds = canvas.current!.getBoundingClientRect();
+    return {
+      x: Math.round((event.clientX - bounds.left) * WIDTH / bounds.width),
+      y: Math.round((event.clientY - bounds.top) * HEIGHT / bounds.height),
+    };
+  }
+
+  function begin(event: PointerEvent<HTMLButtonElement>) {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastTime: event.timeStamp,
+      moved: false,
+    };
+    velocity.current = 0;
+  }
+
+  function move(event: PointerEvent<HTMLButtonElement>) {
+    const gesture = drag.current;
+    const world = garden.current;
+    if (!gesture) {
+      if (event.pointerType !== "touch") {
+        world.hover = position(event);
+        draw.current?.();
+      }
+      return;
+    }
+    if (event.pointerId !== gesture.id) return;
+    if (!gesture.moved && Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) < 6) return;
+    gesture.moved = true;
+    world.hover = null;
+    const delta = (gesture.lastX - event.clientX) * 2.5 / event.currentTarget.offsetWidth;
+    world.angle += delta;
+    const speed = delta * 1000 / Math.max(8, event.timeStamp - gesture.lastTime);
+    velocity.current = Math.max(-6, Math.min(6, speed));
+    gesture.lastTime = event.timeStamp;
+    gesture.lastX = event.clientX;
+    draw.current?.();
+  }
+
+  function finish(event: PointerEvent<HTMLButtonElement>) {
+    const gesture = drag.current;
+    if (!gesture || event.pointerId !== gesture.id) return;
+    drag.current = null;
+    if (still.current || event.type !== "pointerup" || event.timeStamp - gesture.lastTime > 90) {
+      velocity.current = 0;
+    }
+    restUntil.current = garden.current.time + 2;
+    if (!gesture.moved && event.type === "pointerup") plant(position(event));
+  }
+
+  function plant({ x, y }: { x: number; y: number }) {
+    const world = garden.current;
+    const spot = plantAt(x, y, world.angle);
+    if (!spot) return;
+    const flowers = world.flowers;
+    const color = (flowers.at(-1)?.color ?? -1) + 1;
+    // Replanting a visible tile changes its color without stacking sprites.
+    const previous = flowers.findIndex((flower) => {
+      const point = projectFlower(flower, world.angle);
+      return point && Math.hypot(point.x - x, point.y - y) < 12;
+    });
+    if (previous >= 0) flowers.splice(previous, 1);
+    else if (flowers.length >= MAX_FLOWERS) flowers.shift();
+    flowers.push({ ...spot, color, planted: still.current ? -Infinity : world.time });
+    setCount(flowers.length);
+    world.hover = null;
+    restUntil.current = world.time + 2.25;
+    velocity.current = 0;
+    draw.current?.();
+    play("pop");
+    onPlant?.();
+  }
+
+  function turn(direction: number) {
+    const world = garden.current;
+    const step = direction * STEP_ANGLE;
+    // An impulse decays to a fifth turn of the visible hemisphere.
+    if (still.current) world.angle += step;
+    else velocity.current = step * 4;
+    restUntil.current = world.time + 2;
+    draw.current?.();
+    play("tick");
+  }
+
+  function aim(offset = 0) {
+    targetRow.current = Math.max(FIRST_ROW, Math.min(LAST_ROW, targetRow.current + offset));
+    garden.current.hover = { x: CENTER_X, y: targetRow.current };
+    draw.current?.();
+  }
+
+  function clearTarget() {
+    garden.current.hover = null;
+    draw.current?.();
+  }
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="mx-auto block w-full max-w-[660px] h-[205px] sm:h-[225px] pointer-events-none select-none pixel-art"
-      aria-hidden="true"
-    />
+    <div role="group" aria-label="Pixel globe" className={styles.game}>
+      <div className={styles.orbit}>
+        <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden="true" className="pixel-art" />
+        <button
+          type="button"
+          className={styles.surface}
+          aria-label="Plant a flower on the globe"
+          aria-describedby={hintId}
+          onPointerDown={begin}
+          onPointerMove={move}
+          onPointerUp={finish}
+          onPointerCancel={finish}
+          onLostPointerCapture={finish}
+          onPointerLeave={clearTarget}
+          onFocus={(event) => {
+            if (event.currentTarget.matches(":focus-visible")) aim();
+          }}
+          onBlur={clearTarget}
+          onKeyDown={(event) => {
+            if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+            event.preventDefault();
+            if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+              aim(event.key === "ArrowUp" ? -24 : 24);
+            } else {
+              aim();
+              turn(event.key === "ArrowRight" ? -1 : 1);
+            }
+          }}
+          onClick={(event) => {
+            // Pointer releases are handled above, including drag cancellation.
+            if (event.detail === 0) plant({ x: CENTER_X, y: targetRow.current });
+          }}
+        />
+      </div>
+
+      {(["left", "right"] as const).map((side) => (
+        <button
+          key={side}
+          type="button"
+          className={`${styles.turn} ${styles[side]}`}
+          aria-label={`Rotate ${side}`}
+          onClick={() => turn(side === "right" ? -1 : 1)}
+        >
+          <svg width="24" height="24" viewBox="0 0 12 12" aria-hidden="true" fill="currentColor">
+            <path transform={side === "right" ? "translate(12 0) scale(-1 1)" : undefined}
+              d="M7 1h2v2H7v2H5v2h2v2h2v2H7V9H5V7H3V5h2V3h2z" />
+          </svg>
+        </button>
+      ))}
+
+      <div className={styles.guide}>
+        <button
+          type="button"
+          className={styles.pause}
+          aria-label={paused ? "Resume rotation" : "Pause rotation"}
+          title={paused ? "Resume rotation" : "Pause rotation"}
+          onClick={() => {
+            setPaused(!paused);
+            play("click");
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d={paused ? "M3 2h3v2h3v2h3v4H9v2H6v2H3z" : "M3 2h4v12H3zm6 0h4v12H9z"} />
+          </svg>
+        </button>
+        <span id={hintId}>
+          Drag to spin. Tap to plant.
+          <span className="sr-only"> Left and right rotate. Up and down aim. Enter or Space plants a flower.</span>
+        </span>
+        <span className={styles.count} role="status">
+          <PixelSakura className="size-4" />
+          {count}<span className="sr-only"> {count === 1 ? "flower" : "flowers"} planted</span>
+        </span>
+      </div>
+    </div>
   );
 }
 

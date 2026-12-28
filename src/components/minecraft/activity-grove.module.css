@@ -1,0 +1,52 @@
+.grove {
+  --height: min(30cqi, 130px);
+  --ridge: #ad99bf;
+  --ridge-shade: #957eaa;
+  --forest: #608b8f;
+  --bank: #2e6960;
+  --water: #84cdd2;
+  --reflection: #fff2bb;
+
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#8fd5ef, #ffe8cf 74%);
+}
+
+.landscape {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: var(--height);
+}
+
+/* Leave a quiet patch of sky behind the two-line mobile caption. */
+@container (max-width: 416px) {
+  .landscape {
+    mask-image:
+      linear-gradient(to right, transparent 108px, black 140px),
+      linear-gradient(to top, black 36%, transparent 53%);
+  }
+}
+
+.track {
+  position: absolute;
+  inset: auto 0 calc(var(--height) * 7 / 66);
+  margin-inline: 12px;
+}
+
+@media (min-width: 640px) {
+  .track {
+    margin-inline: 16px;
+  }
+}
+
+:global(.dark) .grove {
+  --ridge: #584e83;
+  --ridge-shade: #493d71;
+  --forest: #302e5c;
+  --bank: #1a203f;
+  --water: #555991;
+  --reflection: #ffd699;
+
+  background: linear-gradient(#171b3d 9%, #534680 52%, #f5979d 76%);
+}

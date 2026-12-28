@@ -1,0 +1,104 @@
+.railway {
+  --sky: #78c4e8;
+  --haze: #ffebb3;
+  --cloud: #fff9e4;
+  --under-cloud: #f3cfaa;
+  --peak: #76a4ca;
+  --crag: #577da7;
+  --snow: #fff6df;
+  --hill: #548c9a;
+  --woods: #326d76;
+  --pine: #244b53;
+  --lake: #73c8ca;
+  --ripple: #469eae;
+  --window: #93d6d3;
+  --glass: #386388;
+  --grass: #5e9d57;
+  --sunlit: #b1d663;
+  --leaf: #347759;
+  --bank: #243f49;
+  --petal-light: #fff0df;
+  --petal: #ffb7bf;
+  --rose: #ee798f;
+  --shade: #b34c6d;
+
+  position: absolute;
+  inset: 0 0 12px;
+  z-index: -1;
+  background: var(--sky);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+:global(.dark) .railway {
+  --sky: #171838;
+  --haze: #ffac77;
+  --cloud: #c87692;
+  --under-cloud: #894f83;
+  --peak: #63558b;
+  --crag: #443f74;
+  --snow: #ee9aab;
+  --hill: #443669;
+  --woods: #2a2b54;
+  --pine: #191d3d;
+  --lake: #655489;
+  --ripple: #3c3a71;
+  --window: #ffda77;
+  --glass: #df6744;
+  --grass: #38685b;
+  --sunlit: #8fbb66;
+  --leaf: #264758;
+  --bank: #171a35;
+  --petal-light: #ffd1bb;
+  --petal: #ff8da6;
+  --rose: #d95384;
+  --shade: #893e69;
+}
+
+/* On narrow screens crop the ends of the rails, keeping the station in view. */
+.panorama {
+  position: absolute;
+  bottom: 0;
+  left: 71%;
+  transform: translateX(-71%);
+  width: max(100%, 410px);
+  max-width: none;
+  background: linear-gradient(var(--sky) 4%, #a9e1ec 40%, var(--haze) 68%);
+}
+
+:global(.dark) .panorama {
+  background: linear-gradient(var(--sky) 4%, #37366c 36%, #90548a 52%, #ed8081 62%, var(--haze) 68%);
+}
+
+.bough {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: max(41.56%, 118px);
+  overflow: visible;
+}
+
+.night { display: none; }
+:global(.dark) .night { display: initial; }
+:global(.dark) .day { display: none; }
+.train { transform: translateX(40px); }
+.train[data-at-station="true"] { transform: translateX(184px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .train { transition: transform 2.65s cubic-bezier(.38, 0, .38, 1); }
+}
+
+@container (max-width: 410px) {
+  .starfield { display: none; }
+  .clouds { transform: translateY(7px); }
+}
+
+.green { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .cleared .green { animation: clear 2.65s steps(1); }
+  .cleared path:not(.green) { animation: clear 2.65s steps(1) reverse; }
+}
+@keyframes clear {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}

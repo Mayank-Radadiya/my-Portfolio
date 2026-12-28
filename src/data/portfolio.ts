@@ -2,7 +2,8 @@ export interface TechStackItem {
   name: string;
   icon: string;
   desc: string;
-  category?: "frontend" | "backend" | "database" | "tools" | "devops";
+  category?: "frontend" | "backend" | "database" | "ai" | "devops" | "tools";
+  evidence?: string;
 }
 
 export interface StatItem {
@@ -44,7 +45,11 @@ export interface ExperienceItem {
   company: string;
   period: string;
   location: string;
-  highlights: readonly string[];
+  highlights: readonly (string | {
+    title: string;
+    description: string;
+    icon: "block" | "pickaxe" | "campfire" | "emerald";
+  })[];
 }
 
 export interface EducationItem {
@@ -92,6 +97,8 @@ export interface SpotifyTrack {
   artists: string;
   albumArt: string;
   url: string;
+  previewUrl?: string;
+  previewStartSec?: number;
   isPlaying: boolean;
 }
 
@@ -187,89 +194,210 @@ export const PORTFOLIO_DATA: PortfolioData = {
   },
 
   techStack: [
+    // Frontend & UI (7)
+    {
+      name: "TypeScript",
+      icon: "https://skillicons.dev/icons?i=ts",
+      desc: "Strict Type Safety",
+      category: "frontend",
+      evidence: "FlowX, GitVision, CodeHub, ClientSpace",
+    },
+    {
+      name: "JavaScript",
+      icon: "https://skillicons.dev/icons?i=js",
+      desc: "ES2024+ Core",
+      category: "frontend",
+      evidence: "50+ practice & full-stack repos",
+    },
     {
       name: "React",
       icon: "https://skillicons.dev/icons?i=react",
-      desc: "UI Library",
+      desc: "UI Architecture",
       category: "frontend",
+      evidence: "All production web apps",
     },
     {
       name: "Next.js",
       icon: "https://skillicons.dev/icons?i=next",
-      desc: "React Framework",
+      desc: "App Router & SSR",
       category: "frontend",
+      evidence: "FlowX, CodeHub, Learnify, Repodoc",
     },
     {
-      name: "TypeScript",
-      icon: "https://skillicons.dev/icons?i=ts",
-      desc: "Type Safety",
+      name: "Tailwind CSS",
+      icon: "https://skillicons.dev/icons?i=tailwind",
+      desc: "Design Systems",
       category: "frontend",
+      evidence: "FlowX, GitVision, ClientSpace",
     },
+    {
+      name: "shadcn/ui",
+      icon: "https://cdn.simpleicons.org/shadcnui/white",
+      desc: "Accessible UI",
+      category: "frontend",
+      evidence: "ClientSpace, GitVision, FlowX",
+    },
+    {
+      name: "TanStack Query",
+      icon: "https://cdn.simpleicons.org/reactquery/FF4154",
+      desc: "Server State",
+      category: "frontend",
+      evidence: "FlowX, GitVision, ClientSpace",
+    },
+
+    // Backend & Core CS (6)
     {
       name: "Node.js",
       icon: "https://skillicons.dev/icons?i=nodejs",
-      desc: "Runtime",
+      desc: "Backend Runtime",
       category: "backend",
+      evidence: "FlowX, CodeHub, RealTime_ChatApp",
     },
     {
       name: "Express",
       icon: "https://skillicons.dev/icons?i=express",
-      desc: "Backend API",
+      desc: "REST APIs",
       category: "backend",
+      evidence: "Node-js & API reviewer backends",
     },
+    {
+      name: "tRPC",
+      icon: "https://cdn.simpleicons.org/trpc/398CCB",
+      desc: "End-to-End Types",
+      category: "backend",
+      evidence: "FlowX, GitVision, ClientSpace",
+    },
+    {
+      name: "Zod",
+      icon: "https://cdn.simpleicons.org/zod/408FF7",
+      desc: "Schema Validation",
+      category: "backend",
+      evidence: "FlowX, GitVision, Learnify, ChatApp",
+    },
+    {
+      name: "Inngest",
+      icon: "https://avatars.githubusercontent.com/u/78935958?s=64&v=4",
+      desc: "Async Workflows",
+      category: "backend",
+      evidence: "FlowX, GitVision, ClientSpace",
+    },
+    {
+      name: "Java",
+      icon: "https://skillicons.dev/icons?i=java",
+      desc: "DSA & OOP",
+      category: "backend",
+      evidence: "Java repo (Basic to Advanced)",
+    },
+
+    // Data & Realtime (5)
     {
       name: "PostgreSQL",
       icon: "https://skillicons.dev/icons?i=postgres",
       desc: "Relational DB",
       category: "database",
+      evidence: "FlowX, Learnify, ClientSpace",
     },
     {
       name: "Prisma",
       icon: "https://skillicons.dev/icons?i=prisma",
-      desc: "Database ORM",
+      desc: "Type-Safe ORM",
       category: "database",
+      evidence: "FlowX, Learnify, Repodoc",
+    },
+    {
+      name: "Drizzle ORM",
+      icon: "https://cdn.simpleicons.org/drizzle/C5F74F",
+      desc: "SQL-First ORM",
+      category: "database",
+      evidence: "GitVision, ClientSpace",
+    },
+    {
+      name: "Redis",
+      icon: "https://skillicons.dev/icons?i=redis",
+      desc: "Cache & Rate Limit",
+      category: "database",
+      evidence: "ClientSpace, RealTime_ChatApp",
     },
     {
       name: "Convex",
       icon: "https://cdn.simpleicons.org/convex/white",
       desc: "Realtime Backend",
-      category: "backend",
+      category: "database",
+      evidence: "CodeHub",
+    },
+
+    // AI, Payments & Auth (4)
+    {
+      name: "Gemini AI",
+      icon: "https://cdn.simpleicons.org/googlegemini/8E75B2",
+      desc: "LLM Integration",
+      category: "ai",
+      evidence: "CodeHub, FlowX, GitVision",
     },
     {
-      name: "Tailwind CSS",
-      icon: "https://skillicons.dev/icons?i=tailwind",
-      desc: "Styling",
-      category: "frontend",
+      name: "Supabase",
+      icon: "https://cdn.simpleicons.org/supabase/3FCF8E",
+      desc: "Postgres & Auth",
+      category: "ai",
+      evidence: "ClientSpace",
     },
     {
-      name: "Framer Motion",
-      icon: "https://cdn.simpleicons.org/framer/white",
-      desc: "Motion & Animation",
-      category: "frontend",
+      name: "Stripe",
+      icon: "https://cdn.simpleicons.org/stripe/635BFF",
+      desc: "Payments & Billing",
+      category: "ai",
+      evidence: "Learnify LMS, ClientSpace",
+    },
+    {
+      name: "Clerk",
+      icon: "https://cdn.simpleicons.org/clerk/6C47FF",
+      desc: "Auth & RBAC",
+      category: "ai",
+      evidence: "GitVision, CodeHub, Zoom Clone",
+    },
+
+    // Testing & DevOps (6)
+    {
+      name: "Vitest",
+      icon: "https://skillicons.dev/icons?i=vitest",
+      desc: "Unit & Integration",
+      category: "devops",
+      evidence: "GitVision, Repodoc, ClientSpace",
+    },
+    {
+      name: "Playwright",
+      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/playwright/playwright-original.svg",
+      desc: "E2E & A11y Tests",
+      category: "devops",
+      evidence: "GitVision, Repodoc",
     },
     {
       name: "Docker",
       icon: "https://skillicons.dev/icons?i=docker",
       desc: "Containers",
       category: "devops",
+      evidence: "Docker repo & local workflows",
     },
     {
-      name: "tRPC",
-      icon: "https://cdn.simpleicons.org/trpc/white",
-      desc: "End-to-End Types",
-      category: "backend",
+      name: "Sentry",
+      icon: "https://skillicons.dev/icons?i=sentry",
+      desc: "Error Monitoring",
+      category: "devops",
+      evidence: "FlowX, GitVision",
     },
     {
       name: "Git",
       icon: "https://skillicons.dev/icons?i=git",
       desc: "Version Control",
-      category: "tools",
+      category: "devops",
+      evidence: "47 public GitHub repositories",
     },
     {
-      name: "Redis",
-      icon: "https://skillicons.dev/icons?i=redis",
-      desc: "Caching & Queues",
-      category: "database",
+      name: "Vercel",
+      icon: "https://skillicons.dev/icons?i=vercel",
+      desc: "CI/CD & Deploy",
+      category: "devops",
+      evidence: "FlowX, CodeHub, Learnify, Portfolio",
     },
   ],
 
@@ -277,22 +405,22 @@ export const PORTFOLIO_DATA: PortfolioData = {
     {
       id: "flowx",
       title: "FlowX",
-      tagline: "Low-Code Workflow Automation Platform",
+      tagline: "Connect apps and AI in a workflow and track each step as it runs.",
       description:
-        "A low-code automation platform similar to n8n and Zapier. Build automated workflows by connecting services visually with a drag-and-drop editor, AI-powered nodes, and real-time execution monitoring.",
+        "Drag a line from a trigger to an AI model on the canvas. Run the workflow, inspect the output and compare it with previous runs.",
       technologies: [
         "Next.js",
+        "Inngest",
+        "Vercel AI SDK",
         "TypeScript",
         "tRPC",
         "PostgreSQL",
         "Prisma",
         "Tailwind CSS",
         "Better Auth",
-        "Vercel AI SDK",
-        "Inngest",
       ],
-      image: "",
-      video: "/flowX.mp4",
+      image: "/projects/flowx.webp",
+      video: "/projects/flowx.mp4",
       liveUrl: "https://x-flow.vercel.app/",
       githubUrl: "https://github.com/Mayank-Radadiya/FlowX",
       featured: true,
@@ -306,20 +434,20 @@ export const PORTFOLIO_DATA: PortfolioData = {
     {
       id: "codehub",
       title: "CodeHub",
-      tagline: "Online Code Editor with AI Suggestions",
+      tagline: "Run code in 10+ languages and get AI feedback in your browser.",
       description:
-        "An online code editor with a VS Code-like experience. Run code without local setup, receive AI-powered coding suggestions, and share snippets with the community.",
+        "Write a snippet in the Monaco editor, run it and ask Gemini to review it. Share the code with other developers and discuss it in the comments.",
       technologies: [
+        "Monaco Editor",
+        "Convex",
+        "Gemini AI",
         "Next.js",
         "TypeScript",
-        "Convex",
         "Tailwind CSS",
         "Clerk",
-        "Gemini AI",
-        "Monaco Editor",
       ],
-      image: "",
-      video: "/Codehub.mov",
+      image: "/projects/codehub.webp",
+      video: "/projects/codehub.mp4",
       liveUrl: "https://codehub-x.vercel.app/",
       githubUrl: "https://github.com/Mayank-Radadiya/CodeHub.git",
       featured: true,
@@ -333,16 +461,16 @@ export const PORTFOLIO_DATA: PortfolioData = {
     {
       id: "zoom-clone",
       title: "Zoom Clone",
-      tagline: "Real-Time Video Conferencing Platform",
+      tagline: "Start or schedule a video call, share your screen and manage participants.",
       description:
-        "A real-time video conferencing app with instant meeting scheduling, screen sharing, and participant management built with Stream for WebRTC.",
+        "Start a meeting on the spot or schedule it for later. The app uses Stream for real-time video and screen sharing, and Clerk for sign-in.",
       technologies: [
+        "WebRTC",
+        "Stream",
+        "Clerk",
         "Next.js",
         "TypeScript",
-        "Clerk",
-        "Stream",
         "Tailwind CSS",
-        "WebRTC",
       ],
       image: "/zoom.png",
       video: "",
@@ -359,21 +487,21 @@ export const PORTFOLIO_DATA: PortfolioData = {
     {
       id: "learnify-lms",
       title: "Learnify LMS",
-      tagline: "Full-Featured Learning Management System",
+      tagline: "Sell video courses and let students track their progress lesson by lesson.",
       description:
-        "A full-featured Learning Management System where teachers create and sell courses with video hosting, and students purchase and track progress.",
+        "Teachers upload lessons and set course prices. Students pay through Stripe, stream lessons with Mux and track which ones they’ve finished.",
       technologies: [
-        "Next.js",
-        "TypeScript",
-        "PostgreSQL",
-        "Prisma",
         "Stripe",
         "Mux",
+        "PostgreSQL",
+        "Next.js",
+        "TypeScript",
+        "Prisma",
         "Uploadthing",
         "Tailwind CSS",
       ],
       image: "/LMS.png",
-      video: "/LMS.mov",
+      video: "/projects/learnify.mp4",
       liveUrl: "https://learnify-blue.vercel.app/",
       githubUrl: "https://github.com/Mayank-Radadiya/learnify",
       featured: true,
@@ -393,10 +521,26 @@ export const PORTFOLIO_DATA: PortfolioData = {
       period: "2024 — Present",
       location: "Bengaluru, India",
       highlights: [
-        "Architected and deployed full-stack web applications with Next.js, TypeScript, PostgreSQL, and Prisma.",
-        "Engineered low-code automation engine (FlowX) supporting AI workflow nodes, background queues with Inngest, and secure auth.",
-        "Implemented real-time collaboration features using WebRTC (Stream) and reactive databases (Convex).",
-        "Built and integrated payment gateways (Stripe), media processing pipelines (Mux, Uploadthing), and AI APIs (Gemini, Vercel AI SDK).",
+        {
+          icon: "block",
+          title: "Shipped full-stack apps",
+          description: "Built and deployed Next.js and TypeScript apps backed by PostgreSQL and Prisma.",
+        },
+        {
+          icon: "pickaxe",
+          title: "Made AI workflows visual with FlowX",
+          description: "Built a low-code editor for connecting AI nodes, with secure sign-in and background jobs powered by Inngest.",
+        },
+        {
+          icon: "campfire",
+          title: "Enabled real-time collaboration",
+          description: "Connected users over WebRTC with Stream and kept shared data in sync with Convex.",
+        },
+        {
+          icon: "emerald",
+          title: "Integrated payments, media and AI",
+          description: "Added Stripe payments, file uploads with UploadThing, video processing with Mux and AI features with Gemini and the Vercel AI SDK.",
+        },
       ],
     },
   ],
@@ -435,11 +579,14 @@ export const PORTFOLIO_DATA: PortfolioData = {
   ],
 
   spotify: {
-    name: "Starboy",
-    artists: "The Weeknd, Daft Punk",
+    name: "Last Christmas",
+    artists: "Wham!",
     albumArt:
-      "https://i.scdn.co/image/ab67616d0000b2734718e2b124f79258be7bc452",
-    url: "https://open.spotify.com/track/7MXVkk9YM5IZja6y13nWuh",
+      "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/eb/4a/f9/eb4af984-fc68-56ab-7b89-1d070c04e1dd/5099765318524.jpg/300x300bb.jpg",
+    url: "https://open.spotify.com/track/2FRnf9qhLbvw8fu4IBXx78",
+    previewUrl:
+      "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e9/71/43/e9714376-096e-cd1d-2a46-df9aaca0afa7/mzaf_11188346155468060734.plus.aac.p.m4a",
+    previewStartSec: 15,
     isPlaying: false,
   },
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import {
   motion,
   AnimatePresence,
@@ -12,93 +13,40 @@ import {
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { PixelSakura } from "@/components/minecraft/pixel-icons";
 import { useSound } from "@/components/sound-provider";
-import { useMinecraft } from "@/components/minecraft/minecraft-provider";
+import {
+  useMinecraft,
+  type BurstKind,
+} from "@/components/minecraft/minecraft-provider";
+import type { SoundEffect } from "@/lib/sound-engine";
 import { cn } from "@/lib/utils";
 
-type AvatarMode = "portrait" | "pixel" | "shader";
-
-const MODES: readonly {
-  id: AvatarMode;
-  label: string;
-  hint: string;
-}[] = [
-  { id: "portrait", label: "Portrait", hint: "Pixelize me!" },
-  { id: "pixel", label: "Pixel 24×", hint: "Try shader!" },
-  { id: "shader", label: "Mono Glow", hint: "Back to real" },
-];
-
-/** Renders the user's real photo as crisp low-res Minecraft pixel art on a canvas */
-function PixelatedPortrait({
-  src,
-  alt,
-  gridSize = 24,
-}: {
+const AVATARS: readonly {
   src: string;
-  alt: string;
-  gridSize?: number;
-}) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const img = new Image();
-    img.src = src;
-    let active = true;
-
-    img.onload = () => {
-      if (!active) return;
-
-      // Center-crop square covering the face comfortably (slightly upper bias)
-      const minSide = Math.min(img.naturalWidth, img.naturalHeight);
-      const sx = (img.naturalWidth - minSide) / 2;
-      const sy = Math.max(0, (img.naturalHeight - minSide) * 0.25);
-
-      const off = document.createElement("canvas");
-      off.width = gridSize;
-      off.height = gridSize;
-      const octx = off.getContext("2d");
-      if (!octx) return;
-      octx.imageSmoothingEnabled = true;
-      octx.filter = "contrast(1.12) saturate(1.18) brightness(1.03)";
-      octx.drawImage(img, sx, sy, minSide, minSide, 0, 0, gridSize, gridSize);
-
-      // Subtle posterize pass to give a crisp hand-pixeled Minecraft feel
-      const data = octx.getImageData(0, 0, gridSize, gridSize);
-      const px = data.data;
-      const step = 18;
-      for (let i = 0; i < px.length; i += 4) {
-        px[i] = Math.round(px[i] / step) * step;
-        px[i + 1] = Math.round(px[i + 1] / step) * step;
-        px[i + 2] = Math.round(px[i + 2] / step) * step;
-      }
-      octx.putImageData(data, 0, 0);
-
-      const S = 192;
-      canvas.width = S;
-      canvas.height = S;
-      ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, S, S);
-      ctx.drawImage(off, 0, 0, gridSize, gridSize, 0, 0, S, S);
-    };
-
-    return () => {
-      active = false;
-    };
-  }, [src, gridSize]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      role="img"
-      aria-label={`${alt} pixelated portrait`}
-      className="size-full pixel-art block"
-    />
-  );
-}
+  label: string;
+  sound: SoundEffect;
+  burst: BurstKind;
+  crop?: string;
+}[] = [
+  {
+    src: `/${encodeURIComponent("#Minecraft Steve_.jpg")}`,
+    label: "Steve",
+    sound: "mine",
+    burst: "diamond",
+    crop: "object-[50%_22%] scale-[1.4]",
+  },
+  {
+    src: PORTFOLIO_DATA.identity.avatarUrl,
+    label: "Original",
+    sound: "xp",
+    burst: "heart",
+  },
+  {
+    src: "/avatar-natural.png",
+    label: "Professional",
+    sound: "pop",
+    burst: "sakura",
+  },
+];
 
 export interface AvatarShowcaseProps {
   onSwap?: () => void;
@@ -110,10 +58,10 @@ export function AvatarShowcase({ onSwap, children }: AvatarShowcaseProps) {
   const { addXp } = useMinecraft();
   const prefersReduced = useReducedMotion();
 
-  const [modeIdx, setModeIdx] = useState(0);
-  const [imageError, setImageError] = useState(false);
+  const [avatarIndex, setAvatarIndex] = useState(0);
+  const [failedImages, setFailedImages] = useState<string[]>([]);
   const [hovered, setHovered] = useState(false);
-  const [flashMode, setFlashMode] = useState<string | null>(null);
+  const [showLabel, setShowLabel] = useState(false);
   const flashTimerRef = useRef<number | null>(null);
 
   // Subtle interactive cursor tilt inside frame
@@ -136,28 +84,33 @@ export function AvatarShowcase({ onSwap, children }: AvatarShowcaseProps) {
     };
   }, []);
 
-  const currentMode = MODES[modeIdx];
+  const currentAvatar = AVATARS[avatarIndex];
+  const nextIndex = (avatarIndex + 1) % AVATARS.length;
 
-  const handleCycle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const nextIdx = (modeIdx + 1) % MODES.length;
-    setModeIdx(nextIdx);
+  const selectAvatar = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    index: number,
+    xp = 0,
+  ) => {
+    if (index === avatarIndex) return;
+    const avatar = AVATARS[index];
+    setAvatarIndex(index);
+    play(avatar.sound);
     const rect = e.currentTarget.getBoundingClientRect();
-    play(nextIdx === 1 ? "pop" : "xp");
     addXp(
-      1,
+      xp,
       rect.left + rect.width / 2,
       rect.top + rect.height / 2,
-      nextIdx === 1 ? "diamond" : nextIdx === 2 ? "sakura" : "heart",
+      avatar.burst,
     );
     onSwap?.();
 
-    const nextLabel = MODES[nextIdx].label;
-    setFlashMode(nextLabel);
+    setShowLabel(true);
     if (flashTimerRef.current !== null) {
       window.clearTimeout(flashTimerRef.current);
     }
     flashTimerRef.current = window.setTimeout(() => {
-      setFlashMode(null);
+      setShowLabel(false);
       flashTimerRef.current = null;
     }, 1050);
   };
@@ -183,8 +136,11 @@ export function AvatarShowcase({ onSwap, children }: AvatarShowcaseProps) {
       style={{ perspective: 420 }}
     >
       {/* Subtle handwritten note (desktop left) */}
-      <div className="pointer-events-none hidden lg:flex items-center gap-1 absolute -left-[104px] top-8 font-hand text-[15px] text-sakura-600/85 dark:text-sakura-200/85 -rotate-6 select-none whitespace-nowrap">
-        <span>{currentMode.hint}</span>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:flex items-center gap-1 absolute right-full mr-3 top-8 font-hand text-[15px] text-sakura-600/85 dark:text-sakura-200/85 -rotate-6 select-none whitespace-nowrap"
+      >
+        <span>{avatarIndex === 0 ? "Click to reveal!" : "Click to swap!"}</span>
         <svg
           viewBox="0 0 28 16"
           className="w-6 h-4 text-sakura-500/75 dark:text-sakura-300/75"
@@ -198,22 +154,22 @@ export function AvatarShowcase({ onSwap, children }: AvatarShowcaseProps) {
         </svg>
       </div>
 
-      {/* Mode transition flash pill above portrait */}
       <AnimatePresence>
-        {flashMode && (
+        {showLabel && (
           <motion.span
             initial={{ opacity: 0, y: 4, scale: 0.92 }}
             animate={{ opacity: 1, y: -2, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.94 }}
-            transition={{ duration: 0.16 }}
-            className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-7 z-40 whitespace-nowrap mc-tooltip px-2 py-0.5 font-silkscreen text-[8px] text-campfire-300"
+            transition={{ duration: prefersReduced ? 0 : 0.16 }}
+            className="pointer-events-none absolute inset-x-0 mx-auto w-fit -top-7 z-40 whitespace-nowrap mc-tooltip px-2 py-0.5 font-silkscreen text-[8px] text-campfire-300"
           >
-            {flashMode}
+            {currentAvatar.label}
           </motion.span>
         )}
       </AnimatePresence>
 
       <motion.div
+        tabIndex={-1}
         style={prefersReduced ? undefined : { rotateX: rotX, rotateY: rotY }}
         whileTap={prefersReduced ? undefined : { scale: 0.95 }}
         className="relative"
@@ -233,13 +189,13 @@ export function AvatarShowcase({ onSwap, children }: AvatarShowcaseProps) {
 
         <button
           type="button"
-          onClick={handleCycle}
+          onClick={(e) => selectAvatar(e, nextIndex, 1)}
           onMouseEnter={() => {
             setHovered(true);
             play("tick");
           }}
-          aria-label={`Switch portrait mode (current: ${currentMode.label}) and earn XP`}
-          className="group/avatar relative block size-[92px] sm:size-[98px] p-[4px] bg-background border-2 border-[var(--line-strong)] shadow-[inset_1px_1px_0_var(--bevel-light),inset_-1px_-1px_0_var(--bevel-dark),0_5px_16px_rgba(0,0,0,0.24)] transition-colors hover:border-sakura-400 dark:hover:border-campfire-400 cursor-pointer"
+          aria-label={`Switch profile picture from ${currentAvatar.label} to ${AVATARS[nextIndex].label} and earn XP`}
+          className="group/avatar relative block size-[92px] sm:size-[98px] p-[4px] bg-background border-2 border-[var(--line-strong)] shadow-[inset_1px_1px_0_var(--bevel-light),inset_-1px_-1px_0_var(--bevel-dark),0_5px_16px_rgba(0,0,0,0.24)] transition-colors hover:border-sakura-400 dark:hover:border-campfire-400 focus-visible:outline-offset-4 focus-visible:outline-ring cursor-pointer"
         >
           {/* Delicate tiny corner pixel accents */}
           <span
@@ -263,99 +219,72 @@ export function AvatarShowcase({ onSwap, children }: AvatarShowcaseProps) {
             <PixelSakura className="size-5" />
           </span>
 
-          {/* Inner Portrait Canvas / Photo */}
-          <div className="relative size-full overflow-hidden bg-secondary">
-            {!imageError ? (
-              <AnimatePresence mode="wait" initial={false}>
-                {currentMode.id === "pixel" ? (
-                  <motion.div
-                    key="pixel"
-                    initial={{ opacity: 0, scale: 1.08 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.94 }}
-                    transition={{ duration: 0.2 }}
-                    className="size-full"
-                  >
-                    <PixelatedPortrait
-                      src={PORTFOLIO_DATA.identity.avatarUrl}
-                      alt={PORTFOLIO_DATA.identity.name}
-                      gridSize={24}
-                    />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key={currentMode.id}
-                    initial={{ opacity: 0, scale: 1.06 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.22 }}
-                    className="relative size-full"
-                  >
-                    <img
-                      src={PORTFOLIO_DATA.identity.avatarUrl}
-                      alt={PORTFOLIO_DATA.identity.name}
-                      onError={() => setImageError(true)}
-                      className={cn(
-                        "size-full object-cover object-top transition-transform duration-300 group-hover/avatar:scale-[1.04]",
-                        currentMode.id === "shader" &&
-                          "grayscale contrast-[1.18] brightness-[1.02]",
-                      )}
-                    />
-                    {currentMode.id === "shader" && (
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 mix-blend-color opacity-55 bg-gradient-to-br from-sakura-400 via-transparent to-campfire-400"
-                      />
-                    )}
-                  </motion.div>
+          {/* Keep the thumbnails loaded so rapid swaps never wait on a new request. */}
+          <span className="relative block size-full overflow-hidden bg-secondary">
+            {AVATARS.map((avatar, index) => (
+              <span
+                key={avatar.src}
+                aria-hidden={index !== avatarIndex}
+                className={cn(
+                  "absolute inset-0 transition duration-150 group-hover/avatar:scale-[1.04]",
+                  index === avatarIndex ? "opacity-100" : "opacity-0",
                 )}
-              </AnimatePresence>
-            ) : (
-              <span className="flex size-full items-center justify-center font-silkscreen text-xl font-bold">
-                {PORTFOLIO_DATA.identity.initials}
+              >
+                {failedImages.includes(avatar.src) ? (
+                  <span className="flex size-full items-center justify-center font-silkscreen text-xl font-bold">
+                    {PORTFOLIO_DATA.identity.initials}
+                  </span>
+                ) : (
+                  <Image
+                    src={avatar.src}
+                    alt={avatar.label}
+                    width={128}
+                    height={128}
+                    loading="eager"
+                    className={cn("size-full object-cover", avatar.crop)}
+                    onError={() =>
+                      setFailedImages((prev) => [...prev, avatar.src])
+                    }
+                  />
+                )}
               </span>
-            )}
-
-            {/* Subtle enchanted-item glint sweeping once on hover */}
+            ))}
             <span
               aria-hidden="true"
               className="mc-enchant-sweep pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-transparent via-white/45 to-transparent opacity-0"
             />
-          </div>
+          </span>
         </button>
 
         {/* Status dot + popover passed from HeroHeader */}
         {children}
       </motion.div>
 
-      {/* Tiny discrete 3-mode indicator pips directly beneath the frame */}
       <div
-        aria-label="Portrait style selector"
-        className="flex items-center justify-center gap-1.5 mt-2"
+        role="group"
+        aria-label="Choose a profile picture"
+        className="flex justify-center -mb-2.5"
       >
-        {MODES.map((m, idx) => {
-          const active = idx === modeIdx;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              onClick={(e) => {
-                setModeIdx(idx);
-                play("tick");
-                const rect = e.currentTarget.getBoundingClientRect();
-                addXp(0, rect.left + rect.width / 2, rect.top, idx === 1 ? "diamond" : "sakura");
-              }}
-              aria-label={`Switch to ${m.label}`}
-              title={m.label}
+        {AVATARS.map((avatar, index) => (
+          <button
+            key={avatar.src}
+            type="button"
+            onClick={(e) => selectAvatar(e, index)}
+            aria-label={`Switch to ${avatar.label}`}
+            aria-pressed={index === avatarIndex}
+            title={avatar.label}
+            className="group/pip grid size-6 place-items-center cursor-pointer focus-visible:outline-ring"
+          >
+            <span
               className={cn(
-                "h-1.5 transition-all duration-200 cursor-pointer",
-                active
+                "h-1.5 transition-all duration-150",
+                index === avatarIndex
                   ? "w-4 bg-sakura-500 dark:bg-campfire-400"
-                  : "w-1.5 bg-[var(--line-strong)]/60 hover:bg-sakura-400/80 dark:hover:bg-campfire-300/80",
+                  : "w-1.5 bg-muted-foreground/70 group-hover/pip:bg-sakura-400 dark:group-hover/pip:bg-campfire-300",
               )}
             />
-          );
-        })}
+          </button>
+        ))}
       </div>
     </div>
   );

@@ -1,0 +1,153 @@
+.game {
+  --aura: #78dcbf38;
+  --control: #753852;
+  position: relative;
+  isolation: isolate;
+  margin-top: -0.72em;
+}
+
+:global(.dark) .game {
+  --aura: #2ac8ba33;
+  --control: #ffcf8f;
+}
+
+.orbit {
+  position: relative;
+  left: 50%;
+  width: max(100%, min(474px, 126vw));
+  aspect-ratio: 660 / 240;
+  transform: translateX(-50%);
+}
+
+.orbit::before {
+  content: "";
+  position: absolute;
+  inset: -24% 1% 0;
+  background: radial-gradient(ellipse 50% 52% at 50% 52%, var(--aura) 34%, transparent 94%);
+  pointer-events: none;
+}
+
+.orbit canvas {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  pointer-events: none;
+  mask-image: linear-gradient(black 79%, transparent);
+}
+
+.surface {
+  /* The 174px planting area leaves 30px for the cat and 36px for the guide.
+     Match the canvas circle so touches outside the horizon pass through. */
+  --radius: calc(252 / 174 * 100%);
+  --center: calc(222 / 174 * 100%);
+  position: absolute;
+  inset: 12.5% calc(78 / 660 * 100%) 15%;
+  clip-path: ellipse(50% var(--radius) at 50% var(--center));
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+.surface:active {
+  cursor: grabbing;
+}
+
+.surface:focus-visible {
+  outline: 2px solid var(--sakura-text);
+  outline-offset: -2px;
+  background: radial-gradient(
+    ellipse 50% var(--radius) at 50% var(--center),
+    transparent calc(100% - 3px), var(--sakura-text) calc(100% - 2px)
+  );
+}
+
+.turn,
+.pause {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  touch-action: manipulation;
+}
+
+.turn {
+  position: absolute;
+  top: clamp(12px, 9vw - 15px, 64px);
+  color: var(--control);
+}
+
+.left {
+  left: clamp(1px, 14vw - 49px, 64px);
+}
+
+.right {
+  right: clamp(1px, 14vw - 49px, 64px);
+}
+
+.turn svg {
+  filter: drop-shadow(0 2px 0 var(--line));
+}
+
+.turn:hover {
+  color: var(--sakura-text);
+}
+
+.turn:focus-visible,
+.pause:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+.guide {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  margin: max(-24px, -6vw) auto 0;
+  white-space: nowrap;
+  color: #fff2dd;
+  background: #171528f5;
+  border: 2px solid #3c3851;
+  box-shadow: 0 2px 0 #160e24;
+  font: 500 clamp(13px, 3.5vw, 14px) / 1.25 var(--font-sans), sans-serif;
+  padding-inline: 0 14px;
+}
+
+.pause {
+  color: #ffe19d;
+}
+
+.pause:is(:hover, :focus-visible) {
+  background: #ffffff17;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  color: #ffcce1;
+  font: 700 15px / 1 var(--font-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pause {
+    display: none;
+  }
+
+  .guide {
+    padding: 10px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .turn svg {
+    transition: transform 140ms steps(3);
+  }
+
+  .left:is(:hover, :focus-visible) svg { transform: translateX(-4px); }
+  .right:is(:hover, :focus-visible) svg { transform: translateX(4px); }
+}

@@ -37,7 +37,7 @@ export default function Page() {
 
       <BlueprintDivider />
 
-      <ContactSection id="contact" />
+      <ContactSection id="contact" className="scroll-mt-20" />
 
       <BlueprintDivider />
 

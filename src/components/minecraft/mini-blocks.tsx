@@ -1,175 +1,175 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  PixelSakura,
-  PixelDiamond,
-  PixelEmerald,
-  PixelGrassBlock,
-  PixelCampfire,
-} from "@/components/minecraft/pixel-icons";
-import { useMinecraft, type BurstKind } from "@/components/minecraft/minecraft-provider";
+import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useInView } from "framer-motion";
 import { useSound } from "@/components/sound-provider";
-import { cn } from "@/lib/utils";
+import { type BurstKind, useMinecraft } from "./minecraft-provider";
+import { StopIcon, type StopKind } from "./biome-art";
+import { Railway } from "./railway";
+import { MinecartCat } from "./minecart-cat";
+import { PixelHeart, PixelPickaxe } from "./pixel-icons";
+import { SpawnSign } from "./spawn-sign";
+import styles from "./mini-blocks.module.css";
 
-interface BiomeBlock {
-  id: string;
+interface Stop {
+  id: StopKind;
   label: string;
-  xpGain: number;
+  xp: number;
   burst: BurstKind;
-  bgClass: string;
-  renderIcon: () => React.ReactNode;
+  color: string;
 }
 
-const BIOME_BLOCKS: readonly BiomeBlock[] = [
-  {
-    id: "sakura",
-    label: "Cherry Blossom",
-    xpGain: 2,
-    burst: "sakura",
-    bgClass: "from-sakura-100 to-sakura-200/80 dark:from-sakura-900/60 dark:to-sakura-900/30",
-    renderIcon: () => <PixelSakura className="size-6" />,
-  },
-  {
-    id: "grass",
-    label: "Grass Block",
-    xpGain: 1,
-    burst: "moss",
-    bgClass: "from-emerald-100 to-lime-100/70 dark:from-emerald-950/60 dark:to-lime-950/40",
-    renderIcon: () => <PixelGrassBlock className="size-6" />,
-  },
-  {
-    id: "emerald",
-    label: "Emerald Ore",
-    xpGain: 3,
-    burst: "xp",
-    bgClass: "from-emerald-100 to-teal-100/80 dark:from-emerald-950/70 dark:to-teal-950/40",
-    renderIcon: () => <PixelEmerald className="size-6" />,
-  },
-  {
-    id: "diamond",
-    label: "Diamond Ore",
-    xpGain: 4,
-    burst: "diamond",
-    bgClass: "from-cyan-100 to-sky-100/80 dark:from-cyan-950/70 dark:to-sky-950/40",
-    renderIcon: () => <PixelDiamond className="size-6" />,
-  },
-  {
-    id: "campfire",
-    label: "Cozy Campfire",
-    xpGain: 2,
-    burst: "ember",
-    bgClass: "from-amber-100 to-orange-100/80 dark:from-amber-950/70 dark:to-orange-950/40",
-    renderIcon: () => <PixelCampfire className="size-6" />,
-  },
+const STOPS: readonly Stop[] = [
+  { id: "sakura", label: "Sakura", xp: 2, burst: "sakura", color: "#ff99bd" },
+  { id: "grass", label: "Grass", xp: 1, burst: "moss", color: "#b3ed71" },
+  { id: "emerald", label: "Emerald", xp: 3, burst: "xp", color: "#4df6ae" },
+  { id: "diamond", label: "Diamond", xp: 4, burst: "diamond", color: "#6be1ff" },
+  { id: "campfire", label: "Campfire", xp: 2, burst: "ember", color: "#ffaf58" },
 ];
 
-interface FloatingPop {
-  id: number;
-  blockId: string;
-  text: string;
+const CENTER = Math.floor(STOPS.length / 2);
+
+interface Journey {
+  at: number;
+  distance: number;
+  visits: Partial<Record<StopKind, number>>;
+  action: "idle" | "ride" | "pet" | "ring";
+  turn: number;
+  rings: number;
 }
 
 export function MiniBlocks() {
-  const { addXp, level, xpProgress } = useMinecraft();
-  const { play } = useSound();
-  const [hits, setHits] = useState<Record<string, number>>({});
-  const [pops, setPops] = useState<FloatingPop[]>([]);
+  const { addXp, level, xpProgress, particlesEnabled } = useMinecraft();
+  const { play, playNote } = useSound();
+  const panel = useRef<HTMLElement>(null);
+  const visible = useInView(panel, { amount: 0.12 });
+  const [trip, setTrip] = useState<Journey>({
+    at: CENTER, distance: 0, visits: {}, action: "idle", turn: 0, rings: 0,
+  });
 
-  const handleMine = (
-    e: React.MouseEvent<HTMLButtonElement>,
-    block: BiomeBlock,
-  ) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
+  const stop = STOPS[trip.at];
+  const visited = Object.keys(trip.visits).length;
+  const complete = visited === STOPS.length;
+  const celebrate = complete && (trip.action !== "ride" || trip.visits[stop.id] === 1);
+  const travel = trip.distance ? 240 + Math.abs(trip.distance) * 165 : 0;
 
-    play(block.id === "diamond" || block.id === "emerald" ? "xp" : "mine");
-    addXp(block.xpGain, cx, cy, block.burst);
+  function visit(event: MouseEvent<HTMLButtonElement>, index: number) {
+    const target = STOPS[index];
+    play(target.id === "diamond" || target.id === "emerald" ? "xp" : "mine");
+    if (particlesEnabled) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      addXp(target.xp, rect.left + rect.width / 2, rect.top + rect.height / 2, target.burst);
+    } else {
+      addXp(target.xp);
+    }
+    setTrip((prev) => ({
+      ...prev,
+      at: index,
+      distance: index - prev.at,
+      visits: { ...prev.visits, [target.id]: (prev.visits[target.id] ?? 0) + 1 },
+      action: "ride",
+      turn: prev.turn + 1,
+    }));
+  }
 
-    setHits((prev) => ({ ...prev, [block.id]: (prev[block.id] || 0) + 1 }));
+  function greet(action: "pet" | "ring") {
+    if (complete) play("success");
+    else if (action === "ring") playNote(5);
+    else play("pop");
 
-    const popId = Date.now() + Math.random();
-    setPops((prev) => [...prev.slice(-6), { id: popId, blockId: block.id, text: `+${block.xpGain} XP` }]);
-    setTimeout(() => {
-      setPops((prev) => prev.filter((p) => p.id !== popId));
-    }, 800);
-  };
+    setTrip((prev) => ({
+      ...prev,
+      action,
+      distance: 0,
+      turn: prev.turn + 1,
+      rings: prev.rings + Number(action === "ring"),
+    }));
+  }
 
   return (
-    <div className="mc-panel p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="font-silkscreen text-[10px] uppercase tracking-wider text-sakura-600 dark:text-campfire-300">
-            Mini Biome
-          </span>
-          <span className="text-[11px] text-muted-foreground">
-            Tap any block to collect XP
-          </span>
-        </div>
-        <span className="font-silkscreen text-[11px] text-emeraldmc-600 dark:text-emeraldmc-300 tabular-nums">
-          Lv. {level}
-        </span>
-      </div>
+    <section ref={panel} aria-label="Mini Biome" className={styles.biome} data-active={visible}>
+      <div
+        className={styles.scene}
+        style={{
+          "--travel": `${travel}ms`,
+          "--turns": `${trip.distance * 1.6}turn`,
+          "--lean": `${Math.sign(trip.distance) * -5}deg`,
+          "--accent": visited ? stop.color : "#ffcf67",
+        } as CSSProperties}
+      >
+        <Railway rings={trip.rings} particles={particlesEnabled} />
+        <SpawnSign complete={complete} rings={trip.rings} onRing={() => greet("ring")} />
 
-      {/* Interactive 5-Slot Hotbar Blocks */}
-      <div className="grid grid-cols-5 gap-2">
-        {BIOME_BLOCKS.map((block) => {
-          const hitCount = hits[block.id] || 0;
-          const blockPops = pops.filter((p) => p.blockId === block.id);
-          return (
-            <button
-              key={block.id}
-              type="button"
-              onMouseEnter={() => play("tick")}
-              onClick={(e) => handleMine(e, block)}
-              aria-label={`Mine ${block.label} for ${block.xpGain} XP`}
-              title={`${block.label} (+${block.xpGain} XP)`}
-              className={cn(
-                "mc-slot group relative flex flex-col items-center justify-center gap-1 py-2.5 px-1 cursor-pointer active:translate-y-0.5 select-none",
-                "bg-gradient-to-b",
-                block.bgClass,
-              )}
-            >
-              <AnimatePresence>
-                {blockPops.map((p) => (
-                  <motion.span
-                    key={p.id}
-                    initial={{ opacity: 1, y: 0, scale: 0.9 }}
-                    animate={{ opacity: 0, y: -26, scale: 1.08 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.65, ease: "easeOut" }}
-                    className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap font-silkscreen text-[9px] font-bold text-emeraldmc-600 dark:text-emeraldmc-300 drop-shadow-[0_1px_0_rgba(0,0,0,0.4)] z-20"
-                  >
-                    {p.text}
-                  </motion.span>
-                ))}
-              </AnimatePresence>
-
-              <span className="transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:scale-110 group-active:scale-90">
-                {block.renderIcon()}
-              </span>
-              <span className="hidden sm:block font-silkscreen text-[8px] text-foreground/75 truncate max-w-full">
-                {block.id}
-              </span>
-              {hitCount > 0 && (
-                <span className="absolute right-1 bottom-0.5 font-silkscreen text-[8px] font-bold text-foreground/90 tabular-nums">
-                  {hitCount}
+        {/* The track and stop buttons share the same inset and five column centers. */}
+        <div
+          className={styles.carriage}
+          style={{ transform: `translateX(${(trip.at - CENTER) * 100 / STOPS.length}%)` }}
+        >
+          <button
+            className={styles.pet}
+            type="button"
+            aria-label={complete ? "Pet the cat and replay the fireworks" : "Pet the cat"}
+            title="Pet the cat"
+            onClick={() => greet("pet")}
+          >
+            <span key={trip.turn} className={styles.conductor} data-action={trip.action}>
+              <MinecartCat pin={visited ? stop.id : undefined} />
+              {(trip.action === "ride" || trip.action === "pet") && (
+                <span className={styles.bubble} aria-hidden="true">
+                  {trip.action === "ride" ? `+${stop.xp} XP` : <PixelHeart className="size-4" />}
                 </span>
               )}
+            </span>
+          </button>
+        </div>
+        <div className={styles.track} aria-hidden="true" />
+        {celebrate && (
+          <div key={trip.turn} className={styles.fireworks} aria-hidden="true">
+            {STOPS.map(({ id, color }) => <i key={id} style={{ color }} />)}
+          </div>
+        )}
+      </div>
+
+      <div className={styles.stops}>
+        {STOPS.map(({ id, label, xp, color }, index) => {
+          const count = trip.visits[id] ?? 0;
+          return (
+            <button
+              key={id}
+              type="button"
+              className={styles.stop}
+              style={{ "--gem": color } as CSSProperties}
+              aria-label={`Mine ${label} for ${xp} XP${count ? `, collected ${count} times` : ""}`}
+              title={`${label} (+${xp} XP)`}
+              aria-current={index === trip.at ? "location" : undefined}
+              data-visited={count > 0}
+              onMouseEnter={() => play("tick")}
+              onClick={(event) => visit(event, index)}
+            >
+              <span key={count} className={count ? styles.picked : undefined}>
+                <StopIcon kind={id} />
+                {count > 0 && <span className={styles.count}>{count}</span>}
+              </span>
+              {label}
             </button>
           );
         })}
       </div>
 
-      {/* Segmented Minecraft XP Bar */}
-      <div className="space-y-1">
-        <div className="mc-xp-track h-2.5 w-full overflow-hidden">
-          <div className="mc-xp-fill h-full" style={{ width: `${xpProgress}%` }} />
+      <div className={styles.hud}>
+        <h2><PixelPickaxe className="size-4" />Mini Biome</h2>
+        <p>{complete ? "Ring the bell for fireworks" : "Pick a stop or ring the bell"}</p>
+        <span>Lv. {level}</span>
+        <div className={styles.meter} aria-hidden="true">
+          <div style={{ transform: `scaleX(${xpProgress / 100})` }} />
         </div>
       </div>
-    </div>
+      <span role="status" className="sr-only">
+        {trip.action === "ring" && (trip.rings % 2 ? "Train heading to the clock tower. " : "Train heading back across the bridge. ")}
+        {stop.label}. Level {level}, {xpProgress / 10} of 10 XP. {visited} of {STOPS.length} stops visited.
+        {complete && " Ring the bell on the Spawn Sign to replay the fireworks."}
+      </span>
+    </section>
   );
 }
 

@@ -139,7 +139,7 @@ export function HeroTitle({ splashText, onSplashClick }: HeroTitleProps) {
           >
             {NAME_LETTERS.map((char, idx) => (
               <motion.span
-                key={`${char}-${waveTick}`}
+                key={`${idx}-${waveTick}`}
                 initial={
                   prefersReduced
                     ? { opacity: 1 }

@@ -1,26 +1,225 @@
 "use client";
 
-import React from "react";
-import { ArrowUpRight, Github, Globe } from "lucide-react";
-import { PORTFOLIO_DATA, Project } from "@/data/portfolio";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { ArrowUpRight, Expand, Github, X } from "lucide-react";
+import { PORTFOLIO_DATA, type Project } from "@/data/portfolio";
 import { useSound } from "@/components/sound-provider";
 import { SectionTitle, BlurReveal } from "@/components/blueprint-frame";
 import { PixelGrassBlock } from "@/components/minecraft/pixel-icons";
 import { cn } from "@/lib/utils";
 
-const BIOME_FRAMES = [
-  "from-sakura-200/90 via-pink-100/80 to-emerald-100/80 dark:from-[#3d2134] dark:via-[#2c1f35] dark:to-[#182927]",
-  "from-amber-200/85 via-orange-100/75 to-rose-100/75 dark:from-[#3d2b1c] dark:via-[#2f2128] dark:to-[#1e2336]",
-  "from-sky-200/85 via-cyan-100/75 to-indigo-100/75 dark:from-[#193045] dark:via-[#1a243d] dark:to-[#241e38]",
-  "from-emerald-200/85 via-lime-100/75 to-teal-100/75 dark:from-[#1c3828] dark:via-[#192f2e] dark:to-[#1d2236]",
-];
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-const BIOME_BADGES: readonly { label: string; bg: string }[] = [
-  { label: "AI Workflows", bg: "bg-sakura-200 text-sakura-900 border-sakura-500" },
-  { label: "Cloud Editor", bg: "bg-campfire-300 text-[#3c1f07] border-campfire-600" },
-  { label: "WebRTC", bg: "bg-cyan-200 text-cyan-950 border-cyan-600" },
-  { label: "Stripe + Mux", bg: "bg-emerald-200 text-emerald-950 border-emerald-600" },
-];
+function ProjectCover({
+  project,
+  onPreview,
+}: {
+  project: Project;
+  onPreview: () => void;
+}) {
+  const { play } = useSound();
+
+  return (
+    <div className="group relative">
+      <div className="relative grid aspect-[15/8] place-items-center overflow-hidden border-2 border-[var(--line-ink)] bg-secondary group-hover:border-sakura-500 dark:group-hover:border-campfire-300">
+        {project.image ? (
+          <Image
+            src={project.image}
+            alt=""
+            fill
+            unoptimized={project.image.endsWith(".webp")}
+            quality={90}
+            sizes="(min-width: 640px) 380px, 100vw"
+            className={cn(
+              "object-cover object-left-top",
+              project.id === "zoom-clone" && "origin-[100%_60%] scale-[1.22]",
+              project.id === "learnify-lms" && "origin-top-left scale-[1.3]",
+            )}
+          />
+        ) : (
+          <PixelGrassBlock className="size-12" />
+        )}
+      </div>
+      <div className="flex items-center justify-between gap-2 px-2 pt-2">
+        <h3 className="min-w-0 break-words font-pixel text-[22px] font-bold leading-tight tracking-tight">
+          {project.title}
+        </h3>
+        {(project.video || project.image) && (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={
+              project.video
+                ? `Play demo for ${project.title}`
+                : `Preview ${project.title}`
+            }
+            onMouseEnter={() => play("tick")}
+            onClick={onPreview}
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1.5 font-pixel text-sm font-semibold text-sakura-600 dark:text-campfire-300",
+              "after:absolute after:inset-0 hover:underline hover:underline-offset-4",
+              "focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring",
+            )}
+          >
+            {project.video ? (
+              <>
+                <svg
+                  viewBox="0 0 6 7"
+                  className="h-3 w-2.5 fill-current"
+                  shapeRendering="crispEdges"
+                  aria-hidden="true"
+                >
+                  <path d="M0 0h1v1h2v1h2v1h1v1H5v1H3v1H1v1H0z" />
+                </svg>
+                Play demo
+              </>
+            ) : (
+              <>
+                <Expand className="size-3.5" aria-hidden="true" />
+                Preview
+              </>
+            )}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ProjectTools({ tools }: { tools: readonly string[] }) {
+  return (
+    <ul aria-label="Technologies" className="flex flex-wrap gap-1.5">
+      {tools.map((tool) => (
+        <li
+          key={tool}
+          className="border border-[var(--line)] bg-secondary/70 px-1.5 py-0.5 text-xs font-medium text-foreground/85"
+        >
+          {tool}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ProjectLinks({ project }: { project: Project }) {
+  const { play } = useSound();
+  const linkStyle = cn(
+    "mc-btn inline-flex min-h-10 items-center justify-center gap-2 font-pixel text-sm font-semibold",
+    focusRing,
+  );
+
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <a
+        href={project.liveUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${project.title} live site`}
+        onClick={() => play("click")}
+        className={cn(linkStyle, "mc-btn-emerald [.light_&]:bg-emeraldmc-600")}
+      >
+        Live site
+        <ArrowUpRight className="size-4" aria-hidden="true" />
+      </a>
+      <a
+        href={project.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${project.title} source on GitHub`}
+        onClick={() => play("click")}
+        className={cn(linkStyle, "mc-btn-stone")}
+      >
+        <Github className="size-4" aria-hidden="true" />
+        GitHub
+      </a>
+    </div>
+  );
+}
+
+function ProjectPreview({
+  project,
+  onClose,
+}: {
+  project: Project;
+  onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [mediaError, setMediaError] = useState(false);
+
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.current?.showModal();
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={`${project.title} ${project.video ? "demo" : "preview"}`}
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+      onKeyDown={(event) => event.stopPropagation()}
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[760px] overscroll-contain bg-transparent p-0 text-foreground backdrop:bg-black/75"
+    >
+      <div className="mc-panel p-3 sm:p-5">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h3 className="font-pixel text-2xl font-bold">{project.title}</h3>
+          <button
+            type="button"
+            aria-label="Close preview"
+            className={cn("mc-slot grid size-10 place-items-center", focusRing)}
+            onClick={() => dialog.current?.close()}
+          >
+            <X className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="relative grid aspect-[8/5] max-h-[54dvh] place-items-center overflow-hidden border-2 border-[var(--line-ink)] bg-black">
+          {mediaError ? (
+            <p
+              role="status"
+              className="max-w-xs px-4 text-center text-sm text-white"
+            >
+              The preview couldn’t load. Open the live site below to try{" "}
+              {project.title}.
+            </p>
+          ) : project.video ? (
+            <video
+              src={project.video}
+              aria-label={`${project.title} walkthrough`}
+              autoPlay
+              controls
+              playsInline
+              muted
+              onError={() => setMediaError(true)}
+              className="absolute inset-0 size-full object-contain"
+            />
+          ) : (
+            <Image
+              src={project.image}
+              alt={`${project.title} dashboard`}
+              fill
+              sizes="(min-width: 800px) 716px, 100vw"
+              className="object-contain"
+              onError={() => setMediaError(true)}
+            />
+          )}
+        </div>
+        <p className="my-3 text-sm leading-relaxed">{project.description}</p>
+        <ProjectTools tools={project.technologies} />
+        <div className="mt-4 sm:max-w-xs">
+          <ProjectLinks project={project} />
+        </div>
+      </div>
+    </dialog>
+  );
+}
 
 export interface ProjectsSectionProps {
   className?: string;
@@ -36,10 +235,11 @@ export function ProjectsSection({
   githubUrl = PORTFOLIO_DATA.contact.socials.github.url,
 }: ProjectsSectionProps) {
   const { play } = useSound();
+  const [preview, setPreview] = useState<Project | null>(null);
 
   return (
-    <section id={id} className={cn("space-y-5", className)}>
-      <BlurReveal>
+    <section id={id} className={cn("relative z-[2] scroll-mt-20", className)}>
+      <BlurReveal className="space-y-5">
         <SectionTitle
           eyebrow="Crafted Worlds"
           title="Featured Projects"
@@ -51,142 +251,57 @@ export function ProjectsSection({
               rel="noopener noreferrer"
               onMouseEnter={() => play("tick")}
               onClick={() => play("click")}
-              className="group inline-flex items-center gap-1 font-silkscreen text-[9.5px] text-muted-foreground hover:text-foreground transition-colors"
+              className={cn(
+                "inline-flex min-h-7 shrink-0 items-center gap-1 font-pixel text-sm font-medium text-muted-foreground hover:text-foreground",
+                focusRing,
+              )}
             >
-              <span>All Repos</span>
-              <ArrowUpRight className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <Github
+                className="size-7 p-1 min-[370px]:hidden"
+                aria-hidden="true"
+              />
+              <span className="sr-only min-[370px]:not-sr-only">All repos</span>
+              <ArrowUpRight
+                className="hidden size-3.5 min-[370px]:block"
+                aria-hidden="true"
+              />
             </a>
           }
         />
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+          {projects.map((project) => (
+            <article
+              key={project.id}
+              className="mc-panel flex min-w-0 flex-col p-1.5"
+            >
+              <ProjectCover
+                project={project}
+                onPreview={() => {
+                  play("open");
+                  setPreview(project);
+                }}
+              />
+              <div className="flex flex-1 flex-col gap-3 px-2 pb-2.5 pt-1.5">
+                <p className="flex-1 text-sm text-foreground/85">
+                  {project.tagline}
+                </p>
+                <ProjectTools tools={project.technologies.slice(0, 3)} />
+                <ProjectLinks project={project} />
+              </div>
+            </article>
+          ))}
+        </div>
       </BlurReveal>
 
-      {/* Crisp 2x2 Minecraft Biome World Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {projects.map((project, idx) => {
-          const badge = BIOME_BADGES[idx % BIOME_BADGES.length];
-          const frameGrad = BIOME_FRAMES[idx % BIOME_FRAMES.length];
-
-          return (
-            <BlurReveal key={project.id} delay={idx * 0.04}>
-              <article
-                onMouseEnter={() => play("tick")}
-                className="mc-panel group flex h-full flex-col p-2.5 transition-transform duration-200 hover:-translate-y-1"
-              >
-                {/* Biome-tinted inset window holding preview */}
-                <div
-                  className={cn(
-                    "relative h-[162px] w-full overflow-hidden border-2 border-[var(--line-strong)] bg-gradient-to-br p-2.5 pb-0 flex items-end justify-center",
-                    frameGrad,
-                  )}
-                >
-                  {/* Pixel biome badge */}
-                  <div
-                    className={cn(
-                      "pointer-events-none absolute right-2 top-2 z-20 border-2 px-1.5 py-0.5 font-silkscreen text-[8px] font-bold shadow-[0_2px_0_rgba(0,0,0,0.28)]",
-                      badge.bg,
-                    )}
-                  >
-                    {badge.label}
-                  </div>
-
-                  {/* Inset browser frame preview */}
-                  <div className="relative size-full overflow-hidden border-2 border-b-0 border-black/45 dark:border-white/20 bg-card shadow-[0_-2px_10px_rgba(0,0,0,0.18)] transition-transform duration-300 ease-out group-hover:-translate-y-1">
-                    {project.video ? (
-                      <video
-                        src={project.video}
-                        poster={project.image || undefined}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="size-full object-cover"
-                      />
-                    ) : project.image ? (
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        className="size-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex size-full items-center justify-center font-pixel text-sm font-bold text-muted-foreground">
-                        {project.title}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Card Body */}
-                <div className="flex flex-1 flex-col justify-between px-1.5 pt-3.5 pb-1 gap-3">
-                  <div className="space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h3 className="font-pixel text-[18px] font-bold tracking-tight text-foreground leading-tight truncate">
-                          {project.title}
-                        </h3>
-                        <p className="text-[11px] text-muted-foreground truncate mt-0.5">
-                          {project.tagline}
-                        </p>
-                      </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 border border-emeraldmc-500/50 bg-emeraldmc-500/12 px-1.5 py-0.5 font-silkscreen text-[8px] text-emeraldmc-600 dark:text-emeraldmc-300">
-                        <span className="size-1.5 bg-emeraldmc-400" />
-                        Live
-                      </span>
-                    </div>
-
-                    <p className="text-[12px] leading-relaxed text-muted-foreground line-clamp-2">
-                      {project.description}
-                    </p>
-                  </div>
-
-                  {/* Pixel tech chips + MC slot action links */}
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-dashed border-[var(--line)]">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {project.technologies.slice(0, 2).map((tech) => (
-                        <span
-                          key={tech}
-                          className="border border-[var(--line)] bg-secondary/75 px-1.5 py-0.5 font-silkscreen text-[8.5px] text-foreground/90"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                      {project.technologies.length > 2 && (
-                        <span className="font-silkscreen text-[8.5px] text-muted-foreground">
-                          +{project.technologies.length - 2}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => play("click")}
-                        aria-label={`${project.title} live website`}
-                        title="Open Live Site"
-                        className="mc-slot flex size-7 items-center justify-center text-muted-foreground hover:text-foreground"
-                      >
-                        <Globe className="size-3.5" />
-                      </a>
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => play("click")}
-                        aria-label={`${project.title} source on GitHub`}
-                        title="View Source"
-                        className="mc-slot flex size-7 items-center justify-center text-muted-foreground hover:text-foreground"
-                      >
-                        <Github className="size-3.5" />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            </BlurReveal>
-          );
-        })}
-      </div>
+      {preview && (
+        <ProjectPreview
+          project={preview}
+          onClose={() => {
+            play("close");
+            setPreview(null);
+          }}
+        />
+      )}
     </section>
   );
 }

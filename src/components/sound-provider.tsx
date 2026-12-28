@@ -28,35 +28,39 @@ const SoundContext = createContext<SoundContextValue>({
 });
 
 export function SoundProvider({ children }: { children: React.ReactNode }) {
-  const [enabled, setEnabledState] = useState(true);
+  // Show the default immediately, but wait for the saved preference before starting audio.
+  const [preference, setPreference] = useState<boolean | null>(null);
+  const enabled = preference ?? true;
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (stored !== null) {
-        setEnabledState(stored === "true");
-      }
+      setPreference(stored !== "false");
     } catch {
-      // ignore storage errors
+      setPreference(true);
     }
-
-    // Unlock audio context on first user gesture
-    const unlock = () => {
-      soundEngine.unlock();
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
-    };
-    window.addEventListener("pointerdown", unlock, { passive: true });
-    window.addEventListener("keydown", unlock, { passive: true });
-
-    return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
-    };
   }, []);
 
+  useEffect(() => {
+    if (preference) return soundEngine.observeReady(setReady);
+  }, [preference]);
+
+  useEffect(() => {
+    if (!preference || ready) return;
+
+    // Keep listening until audio is running. Touch may only unlock on release.
+    const unlock = () => soundEngine.unlock();
+    const events = ["pointerdown", "pointerup", "keydown", "click"];
+    events.forEach((event) => window.addEventListener(event, unlock, true));
+
+    return () => {
+      events.forEach((event) => window.removeEventListener(event, unlock, true));
+    };
+  }, [preference, ready]);
+
   const setEnabled = useCallback((value: boolean) => {
-    setEnabledState(value);
+    setPreference(value);
     try {
       window.localStorage.setItem(STORAGE_KEY, String(value));
     } catch {
@@ -83,7 +87,6 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
   const toggle = useCallback(() => {
     const next = !enabled;
     setEnabled(next);
-    // Always give audible feedback when turning sound ON, and soft off-click before muting
     soundEngine.play(next ? "toggleOn" : "toggleOff");
   }, [enabled, setEnabled]);
 

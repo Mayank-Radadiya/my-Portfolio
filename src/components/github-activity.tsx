@@ -1,36 +1,329 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Github, ArrowUpRight } from "lucide-react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Github } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { useSound } from "@/components/sound-provider";
 import { SectionTitle, BlurReveal } from "@/components/blueprint-frame";
-import { PixelDiamond } from "@/components/minecraft/pixel-icons";
+import { ActivityGrove } from "@/components/minecraft/activity-grove";
+import { PixelCampfire, PixelDiamond, PixelPickaxe } from "@/components/minecraft/pixel-icons";
+import { BLOCK_MINIMUMS, blockLevel, calendarPage, readActivity } from "@/lib/github-activity";
 import { cn } from "@/lib/utils";
+import styles from "./github-activity.module.css";
 
-interface ContributionDay {
-  date: string;
-  count: number;
-  level: 0 | 1 | 2 | 3 | 4;
+type Activity = ReturnType<typeof readActivity>;
+
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const dateLabel = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+const monthLabel = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
+const fullDate = new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeZone: "UTC" });
+const rangeLabel = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function contributions(count: number) {
+  return `${count.toLocaleString("en-US")} contribution${count === 1 ? "" : "s"}`;
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function Legend() {
+  return (
+    <div className={cn(styles.legend, "flex items-center gap-1 text-xs text-muted-foreground")}>
+      <span className="mr-1">Less</span>
+      {BLOCK_MINIMUMS.map((min, level) => {
+        const next = BLOCK_MINIMUMS[level + 1];
+        const range = !next ? `${min}+` : next === min + 1 ? min : `${min}–${next - 1}`;
+        return (
+          <span
+            key={min}
+            className={cn(styles.block, "size-3")}
+            data-level={level}
+            title={`${range} contributions`}
+          />
+        );
+      })}
+      <span className="ml-1">More</span>
+    </div>
+  );
+}
 
-/** Minecraft terrain block colors: stone → moss → grass → emerald → diamond/sakura */
-function getBlockStyle(count: number, level: number): string {
-  if (count === 0) {
-    return "bg-[#e7d8dc] dark:bg-[#222430] border-[#d4c0c5] dark:border-[#181922] text-transparent";
+function Calendar({ activity }: { activity: Activity }) {
+  const { play, playNote } = useSound();
+  const [weeksPerPage, setWeeksPerPage] = useState(26);
+  const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+
+  function showPage(value: number) {
+    setPage(value);
+    setSelected(null);
+    setHovered(null);
   }
-  if (level === 1) {
-    return "bg-[#a9df8c] dark:bg-[#23542d] border-[#78b85a] dark:border-[#1a4021] text-[#28541c] dark:text-[#9ef0ad] shadow-[inset_1px_1px_0_rgba(255,255,255,0.45)]";
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 560px)");
+    const resize = () => {
+      setWeeksPerPage(desktop.matches ? 26 : 13);
+      showPage(0);
+    };
+    resize();
+    desktop.addEventListener("change", resize);
+    return () => desktop.removeEventListener("change", resize);
+  }, []);
+
+  const { days, offset, columns, hasEarlier, peak } = useMemo(
+    () => calendarPage(activity.days, page, weeksPerPage),
+    [activity.days, page, weeksPerPage],
+  );
+  const labels = useMemo(
+    () =>
+      days.map(
+        ({ date, count }) => `${contributions(count)} on ${fullDate.format(Date.parse(date))}`,
+      ),
+    [days],
+  );
+  const current = hovered ?? selected ?? peak;
+  const day = days[current];
+  const column = (i: number) => Math.floor((offset + i) / 7);
+  const weekStart = (week: number) => days[Math.max(0, week * 7 - offset)]?.date;
+  const start = Date.parse(days[0].date);
+  const end = Date.parse(days[days.length - 1].date);
+
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, i: number) {
+    const destinations: Record<string, number> = {
+      ArrowUp: i - 1,
+      ArrowDown: i + 1,
+      ArrowLeft: i - 7,
+      ArrowRight: i + 7,
+      Home: 0,
+      End: days.length - 1,
+    };
+    const next = destinations[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const buttons = event.currentTarget.parentElement?.querySelectorAll("button");
+    buttons?.[next]?.focus();
   }
-  if (level === 2) {
-    return "bg-[#6cc452] dark:bg-[#31853e] border-[#4b9c35] dark:border-[#24662f] text-[#173d10] dark:text-[#c7ffd0] shadow-[inset_1px_1px_0_rgba(255,255,255,0.4)]";
-  }
-  if (level === 3) {
-    return "bg-[#389c45] dark:bg-[#49c964] border-[#25732f] dark:border-[#329c49] text-white dark:text-[#0b2610] shadow-[inset_1px_1px_0_rgba(255,255,255,0.35)]";
-  }
-  return "bg-[#f482ae] dark:bg-[#f497b8] border-[#c44d7b] dark:border-[#c96f95] text-white dark:text-[#3b0e20] shadow-[inset_1px_1px_0_rgba(255,255,255,0.5)]";
+
+  return (
+    <>
+      <div className={styles.banner}>
+        <ActivityGrove position={(column(current) + 0.5) / columns} />
+        <p className={styles.total}>
+          <strong className="block font-pixel text-[34px] leading-none sm:text-[40px]">
+            {activity.total.toLocaleString("en-US")}
+          </strong>
+          <span className="block text-[13px] font-medium sm:text-sm">
+            {activity.total === 1 ? "contribution" : "contributions"} in the past year
+          </span>
+        </p>
+      </div>
+
+      <div className="space-y-3 px-3 py-3 sm:px-4 sm:py-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex w-full items-center justify-between gap-1 sm:w-auto sm:gap-3">
+            <button
+              type="button"
+              disabled={!hasEarlier}
+              aria-label="Show earlier weeks"
+              className={cn(
+                "mc-btn mc-btn-stone grid size-8 shrink-0 place-items-center disabled:opacity-40",
+                focusRing,
+              )}
+              onClick={() => {
+                play("click");
+                showPage(page + 1);
+              }}
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+            <p
+              className="text-center font-pixel text-xs font-medium tabular-nums min-[356px]:text-sm sm:text-[15px]"
+              aria-live="polite"
+            >
+              {rangeLabel.formatRange(start, end)}
+            </p>
+            <button
+              type="button"
+              disabled={page === 0}
+              aria-label="Show later weeks"
+              className={cn(
+                "mc-btn mc-btn-stone grid size-8 shrink-0 place-items-center disabled:opacity-40",
+                focusRing,
+              )}
+              onClick={() => {
+                play("click");
+                showPage(page - 1);
+              }}
+            >
+              <ChevronRight className="size-4" />
+            </button>
+          </div>
+          <div className="hidden sm:block">
+            <Legend />
+          </div>
+        </div>
+
+        <div
+          className={styles.calendar}
+          style={{ gridTemplateColumns: `1.75rem repeat(${columns}, minmax(0, 1fr))` }}
+          role="group"
+          aria-label="Daily contributions. Use the arrow keys to explore days and weeks."
+          onPointerLeave={() => setHovered(null)}
+        >
+          {["Mon", "Wed", "Fri"].map((weekday, i) => (
+            <span key={weekday} style={{ gridRow: i * 2 + 2, gridColumn: 1 }} aria-hidden="true">
+              {weekday}
+            </span>
+          ))}
+          {Array.from({ length: columns - 1 }, (_, week) => {
+            // Label the first Monday in each month when there's room for two columns.
+            const date = weekStart(week);
+            if (!date) return null;
+            const month = date.slice(0, 7);
+            if (week > 0 && weekStart(week - 1).slice(0, 7) === month) return null;
+            if (weekStart(week + 1)?.slice(0, 7) !== month) return null;
+            return (
+              <span
+                key={date}
+                style={{ gridRow: 1, gridColumn: `${week + 2} / span 2` }}
+                aria-hidden="true"
+              >
+                {monthLabel.format(Date.parse(date))}
+              </span>
+            );
+          })}
+          {days.map(({ date, count }, i) => (
+            <button
+              type="button"
+              key={date}
+              aria-label={labels[i]}
+              aria-pressed={i === (selected ?? peak)}
+              tabIndex={i === (selected ?? peak) ? 0 : -1}
+              className={styles.day}
+              data-current={i === current}
+              style={{ gridColumn: column(i) + 2, gridRow: ((i + offset) % 7) + 2 }}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "touch") setHovered(i);
+              }}
+              onFocus={() => {
+                setHovered(null);
+                setSelected(i);
+              }}
+              onKeyDown={(event) => moveFocus(event, i)}
+              onClick={() => {
+                setSelected(i);
+                playNote(blockLevel(count));
+              }}
+            >
+              <span className={styles.block} data-level={blockLevel(count)} />
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-t-2 border-dashed border-[var(--line)] pt-3 text-[13px]">
+          <p className="flex w-full items-center gap-1.5 sm:w-auto">
+            <PixelPickaxe className="size-4" />
+            <span>
+              <strong className="font-semibold">{contributions(day.count)}</strong>
+              <span className="text-muted-foreground">
+                {" "}
+                on {dateLabel.format(Date.parse(day.date))}
+              </span>
+            </span>
+          </p>
+          <div className="sm:hidden">
+            <Legend />
+          </div>
+          <p className="flex items-center gap-1 text-[11px] text-muted-foreground min-[360px]:gap-1.5 min-[360px]:text-xs sm:text-[13px]">
+            <PixelCampfire className="size-4" />
+            Best streak
+            <strong className="font-semibold text-foreground">
+              {activity.longestStreak} {activity.longestStreak === 1 ? "day" : "days"}
+            </strong>
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ActivityPanel({ username }: { username: string }) {
+  const [activity, setActivity] = useState<Activity | "loading" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setActivity("error");
+    }, 12000);
+
+    async function load() {
+      try {
+        const response = await fetch(
+          `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`,
+          { signal: controller.signal },
+        );
+        if (!response.ok) throw new Error("Contribution request failed");
+        const data = readActivity(await response.json());
+        if (!controller.signal.aborted) setActivity(data);
+      } catch {
+        if (!controller.signal.aborted) setActivity("error");
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    }
+
+    load();
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [username, attempt]);
+
+  return (
+    <div className={cn("mc-panel p-1.5", styles.panel)}>
+      {typeof activity === "object" ? (
+        <Calendar activity={activity} />
+      ) : (
+        <>
+          <div className={styles.banner}>
+            <ActivityGrove position={0.68} />
+          </div>
+          <div
+            className="flex min-h-36 flex-col items-center justify-center gap-3 px-3 py-6 text-center text-sm"
+            role="status"
+          >
+            {activity === "loading" ? (
+              <p className="text-muted-foreground">Loading GitHub activity…</p>
+            ) : (
+              <>
+                <p>Couldn’t load contributions from GitHub.</p>
+                <button
+                  type="button"
+                  className={cn("mc-btn mc-btn-stone px-4 py-2 font-pixel", focusRing)}
+                  onClick={() => {
+                    setActivity("loading");
+                    setAttempt(attempt + 1);
+                  }}
+                >
+                  Try again
+                </button>
+              </>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
 
 export interface GitHubActivityProps {
@@ -45,58 +338,9 @@ export function GitHubActivity({
   id = "open-source",
 }: GitHubActivityProps) {
   const { play } = useSound();
-  const [days, setDays] = useState<ContributionDay[]>([]);
-  const [total, setTotal] = useState<number | null>(null);
-  const [hovered, setHovered] = useState<ContributionDay | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        const res = await fetch(
-          `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
-        );
-        if (!res.ok) throw new Error("fetch failed");
-        const json = await res.json();
-        if (!active || !Array.isArray(json.contributions)) return;
-        const list: ContributionDay[] = json.contributions.slice(-182);
-        setDays(list);
-        const yearSum =
-          typeof json.total?.lastYear === "number"
-            ? json.total.lastYear
-            : json.contributions.reduce(
-                (acc: number, d: ContributionDay) => acc + (d.count || 0),
-                0,
-              );
-        setTotal(yearSum);
-      } catch {
-        const fallback: ContributionDay[] = Array.from({ length: 182 }, (_, i) => {
-          const seed = (i * 37 + 13) % 19;
-          const count = seed < 5 ? 0 : seed < 9 ? 2 : seed < 13 ? 5 : seed < 17 ? 11 : 18;
-          const level: 0 | 1 | 2 | 3 | 4 =
-            count === 0 ? 0 : count < 4 ? 1 : count < 8 ? 2 : count < 14 ? 3 : 4;
-          return { date: `Day ${i + 1}`, count, level };
-        });
-        if (active) {
-          setDays(fallback);
-          setTotal(900);
-        }
-      }
-    };
-    load();
-    return () => {
-      active = false;
-    };
-  }, [username]);
-
-  const weeks: ContributionDay[][] = [];
-  for (let i = 0; i < days.length; i += 7) {
-    weeks.push(days.slice(i, i + 7));
-  }
-
   return (
-    <section id={id} className={cn("space-y-5", className)}>
-      <BlurReveal>
+    <section id={id} className={cn("scroll-mt-20", className)}>
+      <BlurReveal className="space-y-5">
         <SectionTitle
           eyebrow="Biome Map"
           title="GitHub Activity"
@@ -108,98 +352,18 @@ export function GitHubActivity({
               rel="noopener noreferrer"
               onMouseEnter={() => play("tick")}
               onClick={() => play("click")}
-              className="group inline-flex items-center gap-1.5 font-silkscreen text-[9.5px] text-muted-foreground hover:text-foreground transition-colors"
+              className={cn(
+                "inline-flex min-h-7 shrink-0 items-center gap-1.5 font-pixel text-sm font-medium text-muted-foreground hover:text-foreground",
+                focusRing,
+              )}
             >
-              <Github className="size-3.5" />
-              <span>@{username}</span>
-              <ArrowUpRight className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <Github className="size-4" aria-hidden="true" />
+              <span className="sr-only min-[440px]:not-sr-only">@{username}</span>
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </a>
           }
         />
-      </BlurReveal>
-
-      <BlurReveal delay={0.05}>
-        <div className="mc-panel p-4 sm:p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[13px] font-medium text-foreground">
-              <span className="font-pixel text-[18px] font-bold text-emeraldmc-600 dark:text-emeraldmc-300 tabular-nums">
-                {total !== null ? total.toLocaleString() : "900+"}
-              </span>{" "}
-              <span className="text-muted-foreground font-normal">
-                blocks placed in the past year
-              </span>
-            </p>
-            <p className="h-5 font-silkscreen text-[9px] text-sakura-600 dark:text-campfire-300 tabular-nums flex items-center">
-              {hovered ? (
-                <span className="mc-tooltip px-2 py-0.5 text-[8.5px] text-white">
-                  {hovered.count} commits · {hovered.date}
-                </span>
-              ) : (
-                "Hover any block"
-              )}
-            </p>
-          </div>
-
-          {/* Month Labels + Pixel Terrain Grid */}
-          <div className="overflow-x-auto pb-1">
-            <div className="min-w-[520px] space-y-2">
-              <div className="grid grid-cols-6 font-silkscreen text-[8.5px] text-muted-foreground px-0.5">
-                {MONTHS.slice(6).map((m) => (
-                  <span key={m}>{m}</span>
-                ))}
-              </div>
-
-              <div className="flex gap-[5px]">
-                {weeks.length > 0
-                  ? weeks.map((week, wi) => (
-                      <div key={wi} className="flex flex-col gap-[5px]">
-                        {week.map((day, di) => (
-                          <span
-                            key={`${wi}-${di}`}
-                            onMouseEnter={() => {
-                              setHovered(day);
-                              if (day.count > 0) play("tick");
-                            }}
-                            onMouseLeave={() => setHovered(null)}
-                            title={`${day.count} contributions on ${day.date}`}
-                            className={cn(
-                              "flex size-[16px] items-center justify-center border font-silkscreen text-[6.5px] font-bold transition-transform duration-100 hover:scale-125 hover:z-10 cursor-default select-none",
-                              getBlockStyle(day.count, day.level),
-                            )}
-                          >
-                            {day.count > 0 ? (day.count > 99 ? "99" : day.count) : ""}
-                          </span>
-                        ))}
-                      </div>
-                    ))
-                  : Array.from({ length: 26 }).map((_, wi) => (
-                      <div key={wi} className="flex flex-col gap-[5px]">
-                        {Array.from({ length: 7 }).map((__, di) => (
-                          <span
-                            key={di}
-                            className="size-[16px] border border-[var(--line)] bg-secondary animate-pulse"
-                          />
-                        ))}
-                      </div>
-                    ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Biome Legend */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t-2 border-dashed border-[var(--line)] text-[10px] text-muted-foreground">
-            <div className="flex items-center gap-1.5 font-silkscreen text-[8.5px]">
-              <span>Less</span>
-              <span className="size-3 border bg-[#e7d8dc] dark:bg-[#222430] border-[#d4c0c5] dark:border-[#181922]" />
-              <span className="size-3 border bg-[#a9df8c] dark:bg-[#23542d] border-[#78b85a] dark:border-[#1a4021]" />
-              <span className="size-3 border bg-[#6cc452] dark:bg-[#31853e] border-[#4b9c35] dark:border-[#24662f]" />
-              <span className="size-3 border bg-[#389c45] dark:bg-[#49c964] border-[#25732f] dark:border-[#329c49]" />
-              <span className="size-3 border bg-[#f482ae] dark:bg-[#f497b8] border-[#c44d7b] dark:border-[#c96f95]" />
-              <span>Sakura!</span>
-            </div>
-            <span className="font-silkscreen text-[8.5px]">Last 26 weeks</span>
-          </div>
-        </div>
+        <ActivityPanel key={username} username={username} />
       </BlurReveal>
     </section>
   );

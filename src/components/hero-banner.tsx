@@ -314,7 +314,7 @@ export function HeroBanner() {
   };
 
   const isDark = mounted ? resolvedTheme === "dark" : true;
-  const showFx = !prefersReduced && isPlaying && particlesEnabled;
+  const showFx = mounted && !prefersReduced && isPlaying && particlesEnabled;
 
   return (
     <motion.div
