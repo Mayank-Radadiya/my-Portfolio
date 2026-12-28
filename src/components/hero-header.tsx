@@ -10,14 +10,14 @@ import {
   Github,
   ArrowUpRight,
 } from "lucide-react";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
+import { PORTFOLIO_DATA, hasValidResumeUrl } from "@/data/portfolio";
 import { Icons } from "@/components/icons";
 import { HeroBanner } from "@/components/hero-banner";
 import { AvatarShowcase } from "@/components/minecraft/avatar-showcase";
 import { HeroTitle } from "@/components/minecraft/hero-title";
 import { useSound } from "@/components/sound-provider";
 import { useMinecraft } from "@/components/minecraft/minecraft-provider";
-import { SearchDialog } from "@/components/search-dialog";
+import { useSearch } from "@/components/search-provider";
 import {
   PixelHeart,
   PixelSearch,
@@ -62,11 +62,11 @@ export interface HeroHeaderProps {
 export function HeroHeader({ className = "" }: HeroHeaderProps) {
   const { play } = useSound();
   const { level, addXp } = useMinecraft();
+  const { openSearch } = useSearch();
   const [mounted, setMounted] = useState(false);
   const [timeShort, setTimeShort] = useState("10:15pm");
   const [istHour, setIstHour] = useState(14);
   const [popoverOpen, setPopoverOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [splashIdx, setSplashIdx] = useState(0);
   const popoverRef = useRef<HTMLDivElement>(null);
 
@@ -78,7 +78,7 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
       setTimeShort(
         now
           .toLocaleTimeString("en-US", {
-            timeZone: "Asia/Kolkata",
+            timeZone: PORTFOLIO_DATA.bento.timezone,
             hour: "numeric",
             minute: "2-digit",
             hour12: true,
@@ -88,7 +88,7 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
       );
       const h = parseInt(
         now.toLocaleString("en-US", {
-          timeZone: "Asia/Kolkata",
+          timeZone: PORTFOLIO_DATA.bento.timezone,
           hour: "numeric",
           hour12: false,
         }),
@@ -197,15 +197,21 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
 
                     <div className="grid grid-cols-3 gap-2 pb-3 border-b border-white/15">
                       <div>
-                        <p className="font-pixel text-lg font-bold leading-none text-emeraldmc-300">900+</p>
+                        <p className="font-pixel text-lg font-bold leading-none text-emeraldmc-300">
+                          {PORTFOLIO_DATA.stats.find((s) => s.label === "GitHub Commits")?.value ?? "—"}
+                        </p>
                         <p className="font-silkscreen text-[8px] text-white/60 mt-1">Commits</p>
                       </div>
                       <div>
-                        <p className="font-pixel text-lg font-bold leading-none text-sakura-200">8+</p>
+                        <p className="font-pixel text-lg font-bold leading-none text-sakura-200">
+                          {PORTFOLIO_DATA.stats.find((s) => s.label === "Projects Shipped")?.value ?? "—"}
+                        </p>
                         <p className="font-silkscreen text-[8px] text-white/60 mt-1">Worlds</p>
                       </div>
                       <div>
-                        <p className="font-pixel text-lg font-bold leading-none text-cyan-300">15+</p>
+                        <p className="font-pixel text-lg font-bold leading-none text-cyan-300">
+                          {PORTFOLIO_DATA.stats.find((s) => s.label === "Technologies")?.value ?? String(PORTFOLIO_DATA.techStack.length)}
+                        </p>
                         <p className="font-silkscreen text-[8px] text-white/60 mt-1">Tools</p>
                       </div>
                     </div>
@@ -219,7 +225,7 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
                               inCallHours ? "bg-emeraldmc-400" : "bg-rose-400",
                             )}
                           />
-                          Bengaluru, IN
+                          {PORTFOLIO_DATA.identity.location}
                         </span>
                         <span className="font-mono text-[10px] text-campfire-300" suppressHydrationWarning>
                           {mounted ? timeShort : "10:15pm"}
@@ -385,18 +391,20 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
 
       {/* Refined Action Buttons Row */}
       <div className="flex flex-wrap items-center gap-2.5 pt-1.5">
-        <a
-          href={PORTFOLIO_DATA.identity.resumeUrl || "#"}
-          target="_blank"
-          rel="noopener noreferrer"
-          onMouseEnter={() => play("tick")}
-          onClick={() => play("click")}
-          className="group mc-btn mc-btn-emerald inline-flex items-center gap-2 px-4 py-2 font-pixel text-[14.5px] font-semibold tracking-[0.01em] hover:-translate-y-[1px]"
-        >
-          <FileText className="size-3.5 transition-transform duration-150 group-hover:-rotate-6" />
-          <span>Resume / CV</span>
-          <ArrowUpRight className="size-3.5 opacity-80 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </a>
+        {hasValidResumeUrl(PORTFOLIO_DATA.identity.resumeUrl) && (
+          <a
+            href={PORTFOLIO_DATA.identity.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onMouseEnter={() => play("tick")}
+            onClick={() => play("click")}
+            className="group mc-btn mc-btn-emerald inline-flex items-center gap-2 px-4 py-2 font-pixel text-[14.5px] font-semibold tracking-[0.01em] hover:-translate-y-[1px]"
+          >
+            <FileText className="size-3.5 transition-transform duration-150 group-hover:-rotate-6" />
+            <span>Resume / CV</span>
+            <ArrowUpRight className="size-3.5 opacity-80 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
+        )}
         <a
           href="#contact"
           onMouseEnter={() => play("tick")}
@@ -450,7 +458,7 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
           onMouseEnter={() => play("tick")}
           onClick={() => {
             play("open");
-            setSearchOpen(true);
+            openSearch();
           }}
           aria-label="Open command menu (⌘K)"
           className="mc-nav-icon-btn inline-flex items-center gap-2 h-9 px-3 text-muted-foreground hover:text-foreground hover:-translate-y-[1px] cursor-pointer"
@@ -462,8 +470,6 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
           </kbd>
         </button>
       </div>
-
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
   );
 }

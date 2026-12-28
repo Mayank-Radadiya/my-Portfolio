@@ -1,16 +1,18 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { useInView } from "framer-motion";
 import { useTheme } from "next-themes";
 
 /** Rising halftone/dot-matrix rotating Earth globe with orbiting pixel satellite */
 export function HalftoneGlobe() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const visible = useInView(canvasRef);
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !visible) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -35,9 +37,11 @@ export function HalftoneGlobe() {
     const R = 250;
     let rot = 0;
     let raf = 0;
+    let last = 0;
+    let next = 0;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    const draw = () => {
-      rot += 0.004;
+    const paint = () => {
       ctx.clearRect(0, 0, W, H);
       const isDark = resolvedTheme === "dark";
 
@@ -92,13 +96,33 @@ export function HalftoneGlobe() {
         ctx.fillRect(-2.5, -4, 5, 8);
         ctx.restore();
       }
-
-      raf = requestAnimationFrame(draw);
     };
 
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, [resolvedTheme]);
+    const tick = (now: number) => {
+      if (now >= next) {
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        next = Math.max(now, next + 1000 / 30);
+        rot += dt * 0.24;
+        paint();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    const syncMotion = () => {
+      cancelAnimationFrame(raf);
+      paint();
+      last = next = performance.now();
+      if (!motion.matches) raf = requestAnimationFrame(tick);
+    };
+
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+    return () => {
+      cancelAnimationFrame(raf);
+      motion.removeEventListener("change", syncMotion);
+    };
+  }, [resolvedTheme, visible]);
 
   return (
     <canvas

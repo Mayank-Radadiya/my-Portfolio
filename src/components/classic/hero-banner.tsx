@@ -90,7 +90,7 @@ export function HeroBanner() {
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           aria-label="Minecraft campfire animated banner with calm music"
           className="size-full object-cover object-center"
         />

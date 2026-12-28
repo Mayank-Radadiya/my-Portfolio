@@ -56,7 +56,7 @@ const STATIC_SEARCH_ITEMS: readonly SearchItem[] = [
     href: "/#projects",
     icon: FolderOpen,
   },
-  { name: "About", type: "section", href: "/#about", icon: User },
+  { name: "Skills", type: "section", href: "/#skills", icon: User },
   {
     name: "Education",
     type: "section",
@@ -75,7 +75,7 @@ const QUICK_BADGES: readonly {
   { name: "Home", href: "/", icon: Home },
   { name: "Work", href: "/#work", icon: Briefcase },
   { name: "Projects", href: "/#projects", icon: FolderOpen },
-  { name: "About", href: "/#about", icon: User },
+  { name: "Skills", href: "/#skills", icon: User },
   { name: "Blogs", href: "/blogs", icon: FileText },
   { name: "Contact", href: "/#contact", icon: Mail },
 ];

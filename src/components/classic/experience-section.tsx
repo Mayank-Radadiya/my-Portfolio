@@ -59,11 +59,11 @@ export function ExperienceSection({
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0">
-                    <div className="text-right hidden sm:block">
+                    <div className="text-right">
                       <p className="text-[12px] font-medium text-foreground tabular-nums">
                         {exp.period}
                       </p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="hidden sm:block text-[11px] text-muted-foreground">
                         {exp.location}
                       </p>
                     </div>

@@ -37,7 +37,7 @@ export function MinecraftBlogArticleView({ params }: PageProps) {
       : null;
 
   return (
-    <main className="max-w-[660px] mx-auto px-4 sm:px-5 pt-28 pb-28 relative">
+    <main className="max-w-[660px] mx-auto px-4 sm:px-5 pt-28 pb-28 relative z-10">
       {/* Breadcrumb Trail */}
       <nav
         aria-label="Breadcrumb"

@@ -3,7 +3,11 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useTheme } from "next-themes";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { PORTFOLIO_DATA, TechStackItem } from "@/data/portfolio";
+import {
+  PORTFOLIO_DATA,
+  ALSO_SHIPPED_WITH,
+  type TechStackItem,
+} from "@/data/portfolio";
 import { useSound } from "@/components/sound-provider";
 import { useMinecraft } from "@/components/minecraft/minecraft-provider";
 import { SectionTitle, BlurReveal } from "@/components/blueprint-frame";
@@ -56,22 +60,6 @@ const CATEGORY_META: Record<
     badgeClass: "border-[var(--line)] text-muted-foreground bg-secondary/60",
   },
 };
-
-/** Secondary real-repo skills displayed cleanly for recruiters & ATS context */
-const ALSO_SHIPPED_WITH = [
-  "Vercel AI SDK",
-  "Framer Motion",
-  "Better Auth",
-  "NextAuth",
-  "MongoDB",
-  "MySQL",
-  "WebRTC",
-  "Mux",
-  "UploadThing",
-  "Resend",
-  "Postman",
-  "Solidity",
-] as const;
 
 export interface TechStackProps {
   className?: string;

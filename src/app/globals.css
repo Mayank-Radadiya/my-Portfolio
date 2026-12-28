@@ -14,21 +14,34 @@ body {
 body {
   background-color: #fdf5f6;
   color: #2c1b20;
-  background-image:
-    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 206, 224, 0.52) 0%, transparent 65%),
-    radial-gradient(ellipse 70% 35% at 15% 45%, rgba(255, 224, 235, 0.35) 0%, transparent 65%),
-    radial-gradient(ellipse 65% 35% at 88% 72%, rgba(201, 240, 206, 0.28) 0%, transparent 65%);
-  background-attachment: fixed;
+  background-image: none;
+  background-attachment: scroll;
 }
 
 .dark body {
   background-color: #111218;
   color: #f5efe6;
+  background-image: none;
+  background-attachment: scroll;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 206, 224, 0.52) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 35% at 15% 45%, rgba(255, 224, 235, 0.35) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 35% at 88% 72%, rgba(201, 240, 206, 0.28) 0%, transparent 65%);
+}
+
+.dark body::before {
   background-image:
     radial-gradient(ellipse 75% 45% at 50% 0%, rgba(72, 179, 158, 0.14) 0%, transparent 62%),
     radial-gradient(ellipse 60% 40% at 82% 22%, rgba(235, 117, 165, 0.12) 0%, transparent 62%),
     radial-gradient(ellipse 65% 35% at 18% 85%, rgba(246, 166, 63, 0.08) 0%, transparent 65%);
-  background-attachment: fixed;
 }
 
 @layer base {
@@ -623,6 +636,10 @@ html[data-ui-theme="clean"] body {
   color: #171717;
   background-image: none;
   background-attachment: scroll;
+}
+
+html[data-ui-theme="clean"] body::before {
+  content: none;
 }
 
 html[data-ui-theme="clean"].dark body {

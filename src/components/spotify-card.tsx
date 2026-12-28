@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -10,7 +10,12 @@ import {
   Pause,
   Loader2,
 } from "lucide-react";
-import { PORTFOLIO_DATA, SpotifyTrack } from "@/data/portfolio";
+import {
+  PORTFOLIO_DATA,
+  CURRENT_FOCUS_ITEMS,
+  type FocusItem,
+  type SpotifyTrack,
+} from "@/data/portfolio";
 import { useSound } from "@/components/sound-provider";
 import { useMinecraft } from "@/components/minecraft/minecraft-provider";
 import {
@@ -22,45 +27,37 @@ import {
 } from "@/components/minecraft/pixel-icons";
 import { cn } from "@/lib/utils";
 
-interface QuestItem {
-  label: string;
-  tag: string;
-  detail: string;
-  progress: number;
+interface QuestVisual extends FocusItem {
   accentClass: string;
   barClass: string;
   renderIcon: () => React.ReactNode;
 }
 
-const QUEST_ITEMS: readonly QuestItem[] = [
-  {
-    label: "Building FlowX",
-    tag: "Quest I",
-    detail: "Visual AI workflow automation & node execution",
-    progress: 78,
+const QUEST_VISUALS: Record<
+  FocusItem["id"],
+  Pick<QuestVisual, "accentClass" | "barClass" | "renderIcon">
+> = {
+  flowx: {
     accentClass: "text-sakura-600 dark:text-sakura-200",
     barClass: "bg-gradient-to-r from-[#ec78a4] to-[#f7a83e]",
     renderIcon: () => <PixelDiamond className="size-5" />,
   },
-  {
-    label: "Refining CodeHub AI",
-    tag: "Quest II",
-    detail: "Cloud Monaco editor with Gemini assistance",
-    progress: 64,
+  codehub: {
     accentClass: "text-campfire-500 dark:text-campfire-300",
     barClass: "bg-gradient-to-r from-[#f7a83e] to-[#58c958]",
     renderIcon: () => <PixelPickaxe className="size-5" />,
   },
-  {
-    label: "Shipping Next.js Worlds",
-    tag: "Quest III",
-    detail: "Fast TypeScript apps with crisp pixel UX",
-    progress: 90,
+  nextjs: {
     accentClass: "text-emeraldmc-600 dark:text-emeraldmc-300",
     barClass: "bg-gradient-to-r from-[#49c964] to-[#53d8b8]",
     renderIcon: () => <PixelEmerald className="size-5" />,
   },
-];
+};
+
+const QUEST_ITEMS: readonly QuestVisual[] = CURRENT_FOCUS_ITEMS.map((item) => ({
+  ...item,
+  ...QUEST_VISUALS[item.id],
+}));
 
 const TARGET_VOLUME = 0.65;
 const FADE_MS = 320;
@@ -75,6 +72,7 @@ function formatTime(sec: number): string {
 /** Blocky pixel audio equalizer visualizer */
 function PixelEqVisualizer({ active }: { active: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const visible = useInView(ref);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -130,14 +128,14 @@ function PixelEqVisualizer({ active }: { active: boolean }) {
         }
       }
 
-      if (!reduced) {
+      if (!reduced && visible) {
         raf = requestAnimationFrame(draw);
       }
     };
 
     draw();
     return () => cancelAnimationFrame(raf);
-  }, [active]);
+  }, [active, visible]);
 
   return (
     <canvas

@@ -174,7 +174,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
     },
     {
       label: "Technologies",
-      value: "15+",
+      value: "28",
       iconName: "Cpu",
       color: "text-white/70",
     },
@@ -472,7 +472,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
         "TypeScript",
         "Tailwind CSS",
       ],
-      image: "/zoom.png",
+      image: "/projects/zoom.webp",
       video: "",
       liveUrl: "https://zoom-clone-web-app.vercel.app/",
       githubUrl: "https://github.com/Mayank-Radadiya/zoom_clone",
@@ -500,7 +500,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
         "Uploadthing",
         "Tailwind CSS",
       ],
-      image: "/LMS.png",
+      image: "/projects/learnify.webp",
       video: "/projects/learnify.mp4",
       liveUrl: "https://learnify-blue.vercel.app/",
       githubUrl: "https://github.com/Mayank-Radadiya/learnify",
@@ -590,6 +590,59 @@ export const PORTFOLIO_DATA: PortfolioData = {
     isPlaying: false,
   },
 };
+
+export interface FocusItem {
+  id: "flowx" | "codehub" | "nextjs";
+  label: string;
+  tag: string;
+  detail: string;
+  progress: number;
+}
+
+/** Shared secondary real-repo skills displayed in both themes */
+export const ALSO_SHIPPED_WITH = [
+  "Vercel AI SDK",
+  "Framer Motion",
+  "Better Auth",
+  "NextAuth",
+  "MongoDB",
+  "MySQL",
+  "WebRTC",
+  "Mux",
+  "UploadThing",
+  "Resend",
+  "Postman",
+  "Solidity",
+] as const;
+
+/** Shared current focus / quest entries derived from the latest Minecraft portfolio info */
+export const CURRENT_FOCUS_ITEMS: readonly FocusItem[] = [
+  {
+    id: "flowx",
+    label: "Building FlowX",
+    tag: "Quest I",
+    detail: "Visual AI workflow automation & node execution",
+    progress: 78,
+  },
+  {
+    id: "codehub",
+    label: "Refining CodeHub AI",
+    tag: "Quest II",
+    detail: "Cloud Monaco editor with Gemini assistance",
+    progress: 64,
+  },
+  {
+    id: "nextjs",
+    label: "Shipping Next.js Worlds",
+    tag: "Quest III",
+    detail: "Fast TypeScript apps with crisp pixel UX",
+    progress: 90,
+  },
+];
+
+export function hasValidResumeUrl(url?: string | null): url is string {
+  return Boolean(url && url.trim() !== "" && url.trim() !== "#");
+}
 
 // Convenience named exports matching portfolio consumers
 export const techStack = PORTFOLIO_DATA.techStack;

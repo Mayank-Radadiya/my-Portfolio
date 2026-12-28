@@ -4,7 +4,7 @@ import { SoundProvider } from "@/components/sound-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { UiThemeProvider } from "@/components/ui-theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { DATA } from "@/data/resume";
+import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import {
@@ -50,14 +50,14 @@ const UI_THEME_INIT_SCRIPT = `(function(){try{var p=new URLSearchParams(window.l
 
 export const metadata: Metadata = {
   title: {
-    default: `${DATA.name} | Software Engineer Portfolio`,
-    template: `%s | ${DATA.name}`,
+    default: `${PORTFOLIO_DATA.identity.name} | Software Engineer Portfolio`,
+    template: `%s | ${PORTFOLIO_DATA.identity.name}`,
   },
-  description: DATA.summary,
+  description: PORTFOLIO_DATA.identity.summary,
   openGraph: {
-    title: `${DATA.name} | Software Engineer Portfolio`,
-    description: DATA.summary,
-    siteName: DATA.name,
+    title: `${PORTFOLIO_DATA.identity.name} | Software Engineer Portfolio`,
+    description: PORTFOLIO_DATA.identity.summary,
+    siteName: PORTFOLIO_DATA.identity.name,
     locale: "en_US",
     type: "website",
   },
@@ -73,8 +73,8 @@ export const metadata: Metadata = {
     },
   },
   twitter: {
-    title: `${DATA.name} | Software Engineer Portfolio`,
-    creator: "@_Mayank_005",
+    title: `${PORTFOLIO_DATA.identity.name} | Software Engineer Portfolio`,
+    creator: `@${PORTFOLIO_DATA.contact.socials.x.username}`,
   },
 };
 

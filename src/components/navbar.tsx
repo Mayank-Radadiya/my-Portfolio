@@ -12,7 +12,7 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { SearchDialog } from "@/components/search-dialog";
+import { useSearch } from "@/components/search-provider";
 import { useSound } from "@/components/sound-provider";
 import { useMinecraft } from "@/components/minecraft/minecraft-provider";
 import {
@@ -39,7 +39,6 @@ const NAV_LINKS: readonly NavLinkItem[] = [
 ];
 
 export function Navbar() {
-  const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -49,6 +48,7 @@ export function Navbar() {
 
   const pathname = usePathname();
   const prefersReduced = useReducedMotion();
+  const { openSearch } = useSearch();
   const { resolvedTheme, setTheme } = useTheme();
   const { enabled: soundEnabled, toggle: toggleSound, play } = useSound();
   const { particlesEnabled, toggleParticles, spawnBurst, addXp, level } =
@@ -316,7 +316,7 @@ export function Navbar() {
               onMouseEnter={() => play("tick")}
               onClick={() => {
                 play("open");
-                setSearchOpen(true);
+                openSearch();
               }}
               aria-label="Open command menu (⌘K)"
               title="Search (⌘K)"
@@ -494,7 +494,7 @@ export function Navbar() {
                   onClick={() => {
                     play("open");
                     setMobileOpen(false);
-                    setSearchOpen(true);
+                    openSearch();
                   }}
                   className="mc-nav-icon-btn mt-2 flex items-center justify-between px-3 py-2 text-xs text-muted-foreground cursor-pointer"
                 >
@@ -509,8 +509,6 @@ export function Navbar() {
           )}
         </AnimatePresence>
       </nav>
-
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </>
   );
 }

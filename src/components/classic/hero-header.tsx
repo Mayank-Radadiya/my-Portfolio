@@ -10,11 +10,11 @@ import {
   Search,
   Github,
 } from "lucide-react";
-import { PORTFOLIO_DATA } from "@/data/portfolio";
+import { PORTFOLIO_DATA, hasValidResumeUrl } from "@/data/portfolio";
 import { Icons } from "@/components/icons";
 import { HeroBanner } from "@/components/classic/hero-banner";
 import { useSound } from "@/components/sound-provider";
-import { SearchDialog } from "@/components/classic/search-dialog";
+import { useSearch } from "@/components/search-provider";
 import { cn } from "@/lib/utils";
 
 function InlinePill({
@@ -42,11 +42,11 @@ export interface HeroHeaderProps {
 
 export function HeroHeader({ className = "" }: HeroHeaderProps) {
   const { play } = useSound();
+  const { openSearch } = useSearch();
   const [mounted, setMounted] = useState(false);
   const [timeShort, setTimeShort] = useState("10:15pm");
   const [istHour, setIstHour] = useState(14);
   const [popoverOpen, setPopoverOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [avatarAlt, setAvatarAlt] = useState(false);
   const [avatarKey, setAvatarKey] = useState(0);
   const [imageError, setImageError] = useState(false);
@@ -59,7 +59,7 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
       setTimeShort(
         now
           .toLocaleTimeString("en-US", {
-            timeZone: "Asia/Kolkata",
+            timeZone: PORTFOLIO_DATA.bento.timezone,
             hour: "numeric",
             minute: "2-digit",
             hour12: true,
@@ -69,7 +69,7 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
       );
       const h = parseInt(
         now.toLocaleString("en-US", {
-          timeZone: "Asia/Kolkata",
+          timeZone: PORTFOLIO_DATA.bento.timezone,
           hour: "numeric",
           hour12: false,
         }),
@@ -218,15 +218,21 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
 
                   <div className="grid grid-cols-3 gap-2 pb-3 border-b border-border">
                     <div>
-                      <p className="text-base font-bold leading-none text-foreground">900+</p>
+                      <p className="text-base font-bold leading-none text-foreground">
+                        {PORTFOLIO_DATA.stats.find((s) => s.label === "GitHub Commits")?.value ?? "—"}
+                      </p>
                       <p className="text-[10px] text-muted-foreground mt-1">Commits</p>
                     </div>
                     <div>
-                      <p className="text-base font-bold leading-none text-foreground">8+</p>
+                      <p className="text-base font-bold leading-none text-foreground">
+                        {PORTFOLIO_DATA.stats.find((s) => s.label === "Projects Shipped")?.value ?? "—"}
+                      </p>
                       <p className="text-[10px] text-muted-foreground mt-1">Shipped</p>
                     </div>
                     <div>
-                      <p className="text-base font-bold leading-none text-foreground">15+</p>
+                      <p className="text-base font-bold leading-none text-foreground">
+                        {PORTFOLIO_DATA.stats.find((s) => s.label === "Technologies")?.value ?? String(PORTFOLIO_DATA.techStack.length)}
+                      </p>
                       <p className="text-[10px] text-muted-foreground mt-1">Stack</p>
                     </div>
                   </div>
@@ -240,7 +246,7 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
                             inCallHours ? "bg-emerald-500" : "bg-rose-500",
                           )}
                         />
-                        Bengaluru, India
+                        {PORTFOLIO_DATA.identity.location}
                       </span>
                       <span className="font-mono text-[10px] text-muted-foreground" suppressHydrationWarning>
                         {mounted ? timeShort : "10:15pm"}
@@ -392,10 +398,38 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
           PostgreSQL
         </InlinePill>
         . Lately that means visual AI workflow automation in{" "}
-        <strong className="font-semibold text-foreground">FlowX</strong> and
-        real-time cloud coding in{" "}
-        <strong className="font-semibold text-foreground">CodeHub</strong>. I
-        care most about{" "}
+        <a
+          href="#projects"
+          onMouseEnter={() => play("tick")}
+          onClick={(e) => {
+            play("click");
+            const el = document.getElementById("projects");
+            if (el) {
+              e.preventDefault();
+              el.scrollIntoView({ behavior: "smooth" });
+            }
+          }}
+          className="font-semibold text-foreground underline decoration-emerald-500/60 decoration-2 underline-offset-[4px] hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+        >
+          FlowX
+        </a>{" "}
+        and real-time cloud coding in{" "}
+        <a
+          href="#projects"
+          onMouseEnter={() => play("tick")}
+          onClick={(e) => {
+            play("click");
+            const el = document.getElementById("projects");
+            if (el) {
+              e.preventDefault();
+              el.scrollIntoView({ behavior: "smooth" });
+            }
+          }}
+          className="font-semibold text-foreground underline decoration-sky-500/60 decoration-2 underline-offset-[4px] hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+        >
+          CodeHub
+        </a>
+        . I care most about{" "}
         <strong className="font-semibold text-foreground">performance</strong>,{" "}
         <strong className="font-semibold text-foreground">clean UI</strong>, and
         the{" "}
@@ -407,22 +441,29 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
 
       {/* Action Buttons Row */}
       <div className="flex flex-wrap items-center gap-2.5 pt-1">
-        <a
-          href={PORTFOLIO_DATA.identity.resumeUrl || "#"}
-          target="_blank"
-          rel="noopener noreferrer"
-          onMouseEnter={() => play("tick")}
-          onClick={() => play("click")}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 text-[13px] font-medium text-background border border-foreground transition-all hover:opacity-90 tactile-btn"
-        >
-          <FileText className="size-3.5" />
-          <span>Resume / CV</span>
-        </a>
+        {hasValidResumeUrl(PORTFOLIO_DATA.identity.resumeUrl) && (
+          <a
+            href={PORTFOLIO_DATA.identity.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onMouseEnter={() => play("tick")}
+            onClick={() => play("click")}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 text-[13px] font-medium text-background border border-foreground transition-all hover:opacity-90 tactile-btn"
+          >
+            <FileText className="size-3.5" />
+            <span>Resume / CV</span>
+          </a>
+        )}
         <a
           href="#contact"
           onMouseEnter={() => play("tick")}
           onClick={scrollToContact}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-card px-3 py-1.5 text-[13px] font-medium text-foreground border border-border transition-all hover:bg-secondary tactile-btn"
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium border transition-all tactile-btn",
+            hasValidResumeUrl(PORTFOLIO_DATA.identity.resumeUrl)
+              ? "bg-card text-foreground border-border hover:bg-secondary"
+              : "bg-foreground text-background border-foreground hover:opacity-90",
+          )}
         >
           <Send className="size-3.5" />
           <span>Get in touch</span>
@@ -471,7 +512,7 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
           onMouseEnter={() => play("tick")}
           onClick={() => {
             play("open");
-            setSearchOpen(true);
+            openSearch();
           }}
           aria-label="Open command menu"
           className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all tactile-btn cursor-pointer"
@@ -481,8 +522,6 @@ export function HeroHeader({ className = "" }: HeroHeaderProps) {
           <span>K</span>
         </button>
       </div>
-
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
   );
 }

@@ -66,7 +66,7 @@ export function PortfolioView() {
   }
 
   return (
-    <main className="relative mx-auto max-w-[660px] px-4 sm:px-5 pt-[112px] pb-0 space-y-11">
+    <main className="relative z-10 mx-auto max-w-[660px] px-4 sm:px-5 pt-[112px] pb-0 space-y-11">
       <MinecraftHeroHeader />
       <MinecraftSpotifyCard />
 

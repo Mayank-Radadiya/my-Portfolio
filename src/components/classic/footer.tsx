@@ -153,7 +153,7 @@ export function Footer({ className }: FooterProps) {
               </span>
             </span>
             <span className="font-mono font-semibold text-white">
-              Bengaluru, IN
+              {PORTFOLIO_DATA.identity.location}
             </span>
           </div>
         </div>

@@ -40,7 +40,7 @@ export function MinecraftBlogIndexView() {
   };
 
   return (
-    <main className="max-w-[660px] mx-auto px-4 sm:px-5 pt-28 pb-28 relative">
+    <main className="max-w-[660px] mx-auto px-4 sm:px-5 pt-28 pb-28 relative z-10">
       {/* Header Section */}
       <div className="text-center space-y-3 mb-10">
         <p className="inline-flex items-center gap-1.5 font-silkscreen text-[10px] uppercase tracking-wider text-sakura-600 dark:text-campfire-300">

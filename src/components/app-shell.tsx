@@ -8,6 +8,7 @@ import { Navbar as MinecraftNavbar } from "@/components/navbar";
 import { BackgroundPattern as ClassicBackgroundPattern } from "@/components/classic/background-pattern";
 import { Navbar as ClassicNavbar } from "@/components/classic/navbar";
 import { Oneko } from "@/components/oneko";
+import { SearchProvider } from "@/components/search-provider";
 import { ThemeModeBar } from "@/components/theme-mode-bar";
 import { useUiTheme } from "@/components/ui-theme-provider";
 
@@ -15,7 +16,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { isClean } = useUiTheme();
 
   return (
-    <>
+    <SearchProvider>
       <Toaster
         toastOptions={{
           className: isClean
@@ -43,7 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-hidden="true"
       />
       <Oneko />
-    </>
+    </SearchProvider>
   );
 }
 

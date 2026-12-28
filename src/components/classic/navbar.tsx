@@ -7,7 +7,7 @@ import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sun, Moon, Volume2, VolumeX, Menu, X } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
-import { SearchDialog } from "@/components/classic/search-dialog";
+import { useSearch } from "@/components/search-provider";
 import { useSound } from "@/components/sound-provider";
 import { cn } from "@/lib/utils";
 
@@ -17,14 +17,13 @@ interface NavLinkItem {
 }
 
 const NAV_LINKS: readonly NavLinkItem[] = [
+  { name: "Work", href: "/#work" },
   { name: "Projects", href: "/#projects" },
-  { name: "Experience", href: "/#work" },
   { name: "Blogs", href: "/blogs" },
   { name: "Contact", href: "/#contact" },
 ];
 
 export function Navbar() {
-  const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -35,6 +34,7 @@ export function Navbar() {
   } | null>(null);
 
   const pathname = usePathname();
+  const { openSearch } = useSearch();
   const { resolvedTheme, setTheme } = useTheme();
   const { enabled: soundEnabled, toggle: toggleSound, play } = useSound();
 
@@ -46,7 +46,7 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isDark = mounted ? resolvedTheme === "dark" : false;
+  const isDark = mounted ? resolvedTheme === "dark" : true;
 
   const toggleTheme = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -283,8 +283,9 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => {
+                    play("open");
                     setMobileOpen(false);
-                    setSearchOpen(true);
+                    openSearch();
                   }}
                   className="mt-1 rounded-lg border border-border bg-card px-3 py-2 text-left font-mono text-xs text-muted-foreground"
                 >
@@ -295,8 +296,6 @@ export function Navbar() {
           )}
         </AnimatePresence>
       </nav>
-
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </>
   );
 }

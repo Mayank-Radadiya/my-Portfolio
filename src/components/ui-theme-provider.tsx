@@ -82,8 +82,17 @@ export function UiThemeProvider({ children }: { children: React.ReactNode }) {
         setUiThemeState(next);
         try {
           window.localStorage.setItem(UI_THEME_STORAGE_KEY, next);
+          const url = new URL(window.location.href);
+          if (url.searchParams.has("theme")) {
+            url.searchParams.delete("theme");
+            window.history.replaceState(
+              window.history.state,
+              "",
+              `${url.pathname}${url.search}${url.hash}`,
+            );
+          }
         } catch {
-          // ignore storage errors
+          // ignore storage/history errors
         }
       };
 

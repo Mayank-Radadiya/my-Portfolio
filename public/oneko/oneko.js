@@ -85,35 +85,67 @@
     ],
   };
 
-  function init() {
-    let nekoFile = "/oneko/oneko.gif"
-    const curScript = document.currentScript
-    if (curScript && curScript.dataset.cat) {
-      nekoFile = curScript.dataset.cat
+  let rafId = null;
+  let mounted = false;
+  let nekoFile = "/oneko/oneko.gif";
+  const curScript = document.currentScript;
+  if (curScript && curScript.dataset.cat) {
+    nekoFile = curScript.dataset.cat;
+  }
+  if (curScript && curScript.dataset.persistPosition) {
+    if (curScript.dataset.persistPosition === "") {
+      persistPosition = true;
+    } else {
+      persistPosition = JSON.parse(curScript.dataset.persistPosition.toLowerCase());
     }
-    if (curScript && curScript.dataset.persistPosition) {
-      if (curScript.dataset.persistPosition === "") {
-        persistPosition = true;
-      } else {
-        persistPosition = JSON.parse(curScript.dataset.persistPosition.toLowerCase());
-      }
+  }
+
+  function onMouseMove(event) {
+    mousePosX = event.clientX;
+    mousePosY = event.clientY;
+  }
+
+  function saveState() {
+    try {
+      window.localStorage.setItem("oneko", JSON.stringify({
+        nekoPosX: nekoPosX,
+        nekoPosY: nekoPosY,
+        mousePosX: mousePosX,
+        mousePosY: mousePosY,
+        frameCount: frameCount,
+        idleTime: idleTime,
+        idleAnimation: idleAnimation,
+        idleAnimationFrame: idleAnimationFrame,
+        bgPos: nekoEl.style.backgroundPosition
+      }));
+    } catch {
+      // ignore storage errors
     }
-  
+  }
+
+  function mount() {
+    if (mounted) return;
+    mounted = true;
+
     if (persistPosition) {
-      let storedNeko = JSON.parse(window.localStorage.getItem("oneko"));
-      if (storedNeko !== null) {
-        nekoPosX = storedNeko.nekoPosX;
-        nekoPosY = storedNeko.nekoPosY;
-        mousePosX = storedNeko.mousePosX;
-        mousePosY = storedNeko.mousePosY;
-        frameCount = storedNeko.frameCount;
-        idleTime = storedNeko.idleTime;
-        idleAnimation = storedNeko.idleAnimation;
-        idleAnimationFrame = storedNeko.idleAnimationFrame;
-        nekoEl.style.backgroundPosition = storedNeko.bgPos;
+      try {
+        let storedNeko = JSON.parse(window.localStorage.getItem("oneko"));
+        if (storedNeko !== null) {
+          nekoPosX = storedNeko.nekoPosX;
+          nekoPosY = storedNeko.nekoPosY;
+          mousePosX = storedNeko.mousePosX;
+          mousePosY = storedNeko.mousePosY;
+          frameCount = storedNeko.frameCount;
+          idleTime = storedNeko.idleTime;
+          idleAnimation = storedNeko.idleAnimation;
+          idleAnimationFrame = storedNeko.idleAnimationFrame;
+          nekoEl.style.backgroundPosition = storedNeko.bgPos;
+        }
+      } catch {
+        // ignore storage errors
       }
     }
-  
+
     nekoEl.id = "oneko";
     nekoEl.ariaHidden = true;
     nekoEl.style.width = "32px";
@@ -126,38 +158,42 @@
     nekoEl.style.zIndex = 2147483647;
 
     nekoEl.style.backgroundImage = `url(${nekoFile})`;
-    
-    document.body.appendChild(nekoEl);
 
-    document.addEventListener("mousemove", function (event) {
-      mousePosX = event.clientX;
-      mousePosY = event.clientY;
-    });
-    
+    document.body.appendChild(nekoEl);
+    document.addEventListener("mousemove", onMouseMove);
+
     if (persistPosition) {
-      window.addEventListener("beforeunload", function (event) {
-        window.localStorage.setItem("oneko", JSON.stringify({
-          nekoPosX: nekoPosX,
-          nekoPosY: nekoPosY,
-          mousePosX: mousePosX,
-          mousePosY: mousePosY,
-          frameCount: frameCount,
-          idleTime: idleTime,
-          idleAnimation: idleAnimation,
-          idleAnimationFrame: idleAnimationFrame,
-          bgPos: nekoEl.style.backgroundPosition
-        }));
-      });
+      window.addEventListener("beforeunload", saveState);
     }
-    
-    window.requestAnimationFrame(onAnimationFrame);
+
+    lastFrameTimestamp = undefined;
+    rafId = window.requestAnimationFrame(onAnimationFrame);
+  }
+
+  function unmount() {
+    if (!mounted) return;
+    mounted = false;
+
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    document.removeEventListener("mousemove", onMouseMove);
+    if (persistPosition) {
+      window.removeEventListener("beforeunload", saveState);
+      saveState();
+    }
+
+    nekoEl.remove();
   }
 
   let lastFrameTimestamp;
 
   function onAnimationFrame(timestamp) {
-    // Stops execution if the neko element is removed from DOM
-    if (!nekoEl.isConnected) {
+    // Stops execution if unmounted or removed from DOM
+    if (!mounted || !nekoEl.isConnected) {
+      rafId = null;
       return;
     }
     if (!lastFrameTimestamp) {
@@ -167,7 +203,7 @@
       lastFrameTimestamp = timestamp;
       frame();
     }
-    window.requestAnimationFrame(onAnimationFrame);
+    rafId = window.requestAnimationFrame(onAnimationFrame);
   }
 
   function setSprite(name, frame) {
@@ -275,5 +311,6 @@
     nekoEl.style.top = `${nekoPosY - 16}px`;
   }
 
-  init();
+  window.__ONEKO__ = { mount, unmount };
+  mount();
 })();
